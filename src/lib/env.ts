@@ -24,8 +24,12 @@ export function validateEnvironment(): void {
   }
 
   // Validate Field Vault Encryption Key
-  if (!process.env.APP_FIELD_ENCRYPTION_KEY?.trim() && !process.env.CREDENTIALS_ENCRYPTION_KEY?.trim()) {
-    missing.push("APP_FIELD_ENCRYPTION_KEY (or CREDENTIALS_ENCRYPTION_KEY)");
+  if (
+    !process.env.APP_MASTER_KEY?.trim() &&
+    !process.env.APP_FIELD_ENCRYPTION_KEY?.trim() &&
+    !process.env.CREDENTIALS_ENCRYPTION_KEY?.trim()
+  ) {
+    missing.push("APP_MASTER_KEY");
   }
 
   if (missing.length > 0) {

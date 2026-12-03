@@ -29,44 +29,103 @@ import { encryptField, decryptField } from "@/lib/crypto-vault";
 // ---------------------------------------------------------------------------
 // AES-256-GCM Encryption Helpers (Hardened with Envelope & Legacy Fallback)
 // ---------------------------------------------------------------------------
-function getLegacyEncryptionKey(): Buffer {
-  const secret =
-    process.env.CREDENTIALS_ENCRYPTION_KEY ||
-    process.env.CLERK_SECRET_KEY ||
-    process.env.DATABASE_URL ||
-    "fallback-frametoque-secure-vault-key-2026";
-  return crypto.createHash("sha256").update(secret).digest();
+const SITE_CREDENTIALS_AAD = "admin_site_credentials";
+
+function getCandidateSecrets(): string[] {
+  const raw = [
+    process.env.APP_MASTER_KEY,
+    process.env.APP_FIELD_ENCRYPTION_KEY,
+    process.env.CREDENTIALS_ENCRYPTION_KEY,
+    process.env.CLERK_SECRET_KEY,
+    process.env.DATABASE_URL,
+    "dev-frametoque-field-vault-master-key-2026",
+    "fallback-frametoque-secure-vault-key-2026",
+  ];
+  return Array.from(new Set(raw.filter((s): s is string => Boolean(s && s.trim()))));
+}
+
+function decryptV1WithSecret(cipherText: string, rawKey: string): string | null {
+  try {
+    const parts = cipherText.split(":");
+    if (parts.length !== 4) return null;
+    const [, ivHex, tagHex, dataHex] = parts;
+    const masterKey = crypto.createHash("sha256").update(rawKey).digest();
+    const dek = Buffer.from(
+      crypto.hkdfSync(
+        "sha256",
+        masterKey,
+        Buffer.from("frametoque-salt", "utf8"),
+        Buffer.from(SITE_CREDENTIALS_AAD, "utf8"),
+        32
+      )
+    );
+    const decipher = crypto.createDecipheriv("aes-256-gcm", dek, Buffer.from(ivHex, "hex"));
+    decipher.setAAD(Buffer.from(SITE_CREDENTIALS_AAD, "utf8"));
+    decipher.setAuthTag(Buffer.from(tagHex, "hex"));
+    const decrypted = Buffer.concat([
+      decipher.update(Buffer.from(dataHex, "hex")),
+      decipher.final(),
+    ]);
+    return decrypted.toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
+function decryptLegacyWithSecret(cipherText: string, rawKey: string): string | null {
+  try {
+    const parts = cipherText.split(":");
+    if (parts.length !== 3) return null;
+    const [ivHex, tagHex, dataHex] = parts;
+    const key = crypto.createHash("sha256").update(rawKey).digest();
+    const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(ivHex, "hex"));
+    decipher.setAuthTag(Buffer.from(tagHex, "hex"));
+    const decrypted = Buffer.concat([
+      decipher.update(Buffer.from(dataHex, "hex")),
+      decipher.final(),
+    ]);
+    return decrypted.toString("utf8");
+  } catch {
+    return null;
+  }
 }
 
 function encryptText(plainText: string): string {
   if (!plainText) return "";
-  return encryptField(plainText, "admin_site_credentials") || "";
+  return encryptField(plainText, SITE_CREDENTIALS_AAD) || "";
 }
 
 function decryptText(cipherText: string): string {
   if (!cipherText) return "";
-  // If modern v1 envelope format
+
+  const candidates = getCandidateSecrets();
+
+  // Modern v1 envelope format
   if (cipherText.startsWith("v1:")) {
-    return decryptField(cipherText, "admin_site_credentials") || "";
+    const primary = decryptField(cipherText, SITE_CREDENTIALS_AAD);
+    if (primary !== null && primary !== "[Encrypted Field]") {
+      return primary;
+    }
+    for (const secret of candidates) {
+      const decrypted = decryptV1WithSecret(cipherText, secret);
+      if (decrypted !== null) return decrypted;
+    }
+    console.error("Failed to decrypt v1 credential field with all candidate keys");
+    return "[Encrypted Field]";
   }
 
-  // Legacy fallback for records created prior to hardening
-  try {
-    const parts = cipherText.split(":");
-    if (parts.length !== 3) return cipherText;
-    const [ivHex, tagHex, dataHex] = parts;
-    const key = getLegacyEncryptionKey();
-    const iv = Buffer.from(ivHex, "hex");
-    const tag = Buffer.from(tagHex, "hex");
-    const encrypted = Buffer.from(dataHex, "hex");
-    const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
-    decipher.setAuthTag(tag);
-    const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);
-    return decrypted.toString("utf8");
-  } catch (err) {
-    console.error("Failed to decrypt legacy credential field:", err);
-    return "[Decryption Error]";
+  // Legacy 3-part AES-256-GCM fallback for records created prior to hardening
+  if (cipherText.split(":").length !== 3) {
+    return cipherText;
   }
+
+  for (const secret of candidates) {
+    const decrypted = decryptLegacyWithSecret(cipherText, secret);
+    if (decrypted !== null) return decrypted;
+  }
+
+  console.error("Failed to decrypt legacy credential field with all candidate keys");
+  return "[Decryption Error]";
 }
 
 // ---------------------------------------------------------------------------
@@ -200,8 +259,11 @@ export async function updateSiteCredential(
   await requireAdminSession();
 
   try {
-    // If password provided, encrypt it; otherwise keep existing
-    if (data.password && data.password.trim()) {
+    const isPlaceholder = (v?: string | null) =>
+      v === "[Encrypted Field]" || v === "[Decryption Error]";
+
+    // If password provided and not a decryption error placeholder, encrypt it; otherwise keep existing
+    if (data.password && data.password.trim() && !isPlaceholder(data.password.trim())) {
       const encryptedPass = encryptText(data.password.trim());
       await sql`
         UPDATE admin_site_credentials
@@ -210,7 +272,7 @@ export async function updateSiteCredential(
       `;
     }
 
-    if (data.server_pass !== undefined) {
+    if (data.server_pass !== undefined && !isPlaceholder(data.server_pass?.trim())) {
       const encryptedServerPass = data.server_pass ? encryptText(data.server_pass.trim()) : null;
       await sql`
         UPDATE admin_site_credentials
@@ -219,7 +281,7 @@ export async function updateSiteCredential(
       `;
     }
 
-    if (data.notes !== undefined) {
+    if (data.notes !== undefined && !isPlaceholder(data.notes?.trim())) {
       const encryptedNotes = data.notes ? encryptText(data.notes.trim()) : null;
       await sql`
         UPDATE admin_site_credentials

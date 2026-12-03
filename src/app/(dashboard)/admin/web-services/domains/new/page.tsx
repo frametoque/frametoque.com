@@ -697,7 +697,6 @@ export default function NewDomainOrderPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. acmecorp.com or selexprime.lk"
                   value={domainName}
                   onChange={(e) => setDomainName(e.target.value.toLowerCase().trim())}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 transition-colors text-white font-mono"

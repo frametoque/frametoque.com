@@ -14,13 +14,14 @@ function getMasterKey(): Buffer {
   if (cachedMasterKey) return cachedMasterKey;
 
   const rawKey =
+    process.env.APP_MASTER_KEY ||
     process.env.APP_FIELD_ENCRYPTION_KEY ||
     process.env.CREDENTIALS_ENCRYPTION_KEY;
 
   if (!rawKey) {
     if (process.env.NODE_ENV === "production") {
       throw new Error(
-        "FATAL: APP_FIELD_ENCRYPTION_KEY or CREDENTIALS_ENCRYPTION_KEY must be set in production"
+        "FATAL: APP_MASTER_KEY must be set in production"
       );
     }
     // Development fallback key

@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Lightbox from "yet-another-react-lightbox";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
@@ -146,11 +145,19 @@ const GallerySection = ({
   webDetailsMap = {},
 }: GallerySectionProps) => {
 
-  const router = useRouter();
   const defaultTab = arm === "digital" ? "web-dev" : "photography";
   const [activeTab, setActiveTab] = useState(initialTab || defaultTab);
   const [lightboxIndex, setLightboxIndex] = useState(-1);
   const [copied, setCopied] = useState(false);
+
+  const initialMetaRef = useRef<{
+    title: string;
+    description: string | null;
+    ogTitle: string | null;
+    ogDescription: string | null;
+    twitterTitle: string | null;
+    twitterDescription: string | null;
+  } | null>(null);
 
   const isDigital = arm === "digital";
   const isProductions = arm === "productions";
@@ -168,41 +175,70 @@ const GallerySection = ({
     : "/projects";
 
   useEffect(() => {
-    if (initialTab) {
-      setActiveTab(initialTab);
+    if (typeof document === "undefined" || initialMetaRef.current) return;
+    initialMetaRef.current = {
+      title: document.title,
+      description: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? null,
+      ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? null,
+      ogDescription: document.querySelector('meta[property="og:description"]')?.getAttribute("content") ?? null,
+      twitterTitle: document.querySelector('meta[name="twitter:title"]')?.getAttribute("content") ?? null,
+      twitterDescription: document.querySelector('meta[name="twitter:description"]')?.getAttribute("content") ?? null,
+    };
+  }, []);
+
+  const applyTabMetadata = useCallback((tab: string | null) => {
+    if (typeof document === "undefined") return;
+    const setMeta = (selector: string, value: string | null) => {
+      if (value === null) return;
+      document.querySelector(selector)?.setAttribute("content", value);
+    };
+
+    if (!tab) {
+      const initial = initialMetaRef.current;
+      if (!initial) return;
+      document.title = initial.title;
+      setMeta('meta[name="description"]', initial.description);
+      setMeta('meta[property="og:title"]', initial.ogTitle);
+      setMeta('meta[property="og:description"]', initial.ogDescription);
+      setMeta('meta[name="twitter:title"]', initial.twitterTitle);
+      setMeta('meta[name="twitter:description"]', initial.twitterDescription);
+      return;
     }
-  }, [initialTab]);
+
+    const title = TAB_TITLES[tab] ?? null;
+    const desc = TAB_DESCRIPTIONS[tab] ?? null;
+    if (title) document.title = title;
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', desc);
+  }, []);
 
   useEffect(() => {
-    if (typeof document === "undefined") return;
-    const title = TAB_TITLES[activeTab];
-    if (title) {
-      document.title = title;
-    }
-    const desc = TAB_DESCRIPTIONS[activeTab];
-    if (desc) {
-      const descMeta = document.querySelector('meta[name="description"]');
-      if (descMeta) descMeta.setAttribute("content", desc);
-      const ogTitle = document.querySelector('meta[property="og:title"]');
-      if (ogTitle) ogTitle.setAttribute("content", title);
-      const ogDesc = document.querySelector('meta[property="og:description"]');
-      if (ogDesc) ogDesc.setAttribute("content", desc);
-    }
-  }, [activeTab]);
+    setActiveTab(initialTab || defaultTab);
+  }, [initialTab, defaultTab]);
 
   useEffect(() => {
     const handlePopState = () => {
       if (typeof window !== "undefined") {
-        const pathSegments = window.location.pathname.split("/").filter(Boolean);
+        const pathname = window.location.pathname;
+        if (pathname === basePath) {
+          setActiveTab(initialTab || defaultTab);
+          applyTabMetadata(null);
+          return;
+        }
+        const pathSegments = pathname.split("/").filter(Boolean);
         const lastSegment = pathSegments[pathSegments.length - 1];
         if (availableTabs.some((t) => t.value === lastSegment)) {
           setActiveTab(lastSegment);
+          applyTabMetadata(lastSegment);
         }
       }
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, [availableTabs]);
+  }, [availableTabs, applyTabMetadata, basePath, defaultTab, initialTab]);
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
@@ -212,9 +248,7 @@ const GallerySection = ({
       if (window.location.pathname !== targetUrl) {
         window.history.pushState({ tab }, "", targetUrl);
       }
-      if (TAB_TITLES[tab]) {
-        document.title = TAB_TITLES[tab];
-      }
+      applyTabMetadata(tab);
     }
   };
 

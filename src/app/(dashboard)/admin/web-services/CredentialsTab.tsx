@@ -131,6 +131,7 @@ export default function CredentialsTab() {
   const [addServerPort, setAddServerPort] = useState("22");
   const [addServerUser, setAddServerUser] = useState("");
   const [addServerPass, setAddServerPass] = useState("");
+  const [addShowServerPass, setAddShowServerPass] = useState(false);
   const [addNotes, setAddNotes] = useState("");
   const [savingAdd, setSavingAdd] = useState(false);
 
@@ -149,6 +150,7 @@ export default function CredentialsTab() {
   const [editServerPort, setEditServerPort] = useState("22");
   const [editServerUser, setEditServerUser] = useState("");
   const [editServerPass, setEditServerPass] = useState("");
+  const [editShowServerPass, setEditShowServerPass] = useState(false);
   const [editNotes, setEditNotes] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -173,6 +175,7 @@ export default function CredentialsTab() {
     setAddServerPort("22");
     setAddServerUser("");
     setAddServerPass("");
+    setAddShowServerPass(false);
     setAddNotes("");
     setIsAddOpen(true);
   };
@@ -192,6 +195,7 @@ export default function CredentialsTab() {
     setEditServerPort(c.server_port || "22");
     setEditServerUser(c.server_user || "");
     setEditServerPass(c.server_pass || "");
+    setEditShowServerPass(false);
     setEditNotes(c.notes || "");
   };
 
@@ -664,11 +668,12 @@ export default function CredentialsTab() {
 
       {/* Add Credential Modal */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md px-4">
-          <div className="bg-black border border-white/10 rounded-3xl w-full max-w-4xl max-h-[85vh] relative shadow-2xl text-white flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between p-6 pb-4 border-b border-white/10 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
+          <div className="bg-black border border-white/10 rounded-3xl w-full max-w-4xl max-h-[92vh] relative shadow-2xl text-white flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 shrink-0">
               <h3 className="text-lg font-bold text-white">Add Website &amp; Server Login</h3>
               <button
+                type="button"
                 onClick={() => setIsAddOpen(false)}
                 className="p-2 hover:bg-white/10 rounded-full text-gray-400 hover:text-white transition-colors cursor-pointer"
               >
@@ -676,8 +681,8 @@ export default function CredentialsTab() {
               </button>
             </div>
 
-            <form onSubmit={handleAddSubmit} autoComplete="off" data-form-type="other" className="flex flex-col flex-1 overflow-hidden">
-              <div className="flex-1 overflow-y-auto p-6 space-y-4">
+            <form onSubmit={handleAddSubmit} autoComplete="off" data-form-type="other" className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar overscroll-contain px-6 py-4 space-y-3.5">
                 {/* Site Name & Domain */}
                 <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
@@ -687,8 +692,7 @@ export default function CredentialsTab() {
                     required
                     value={addSiteName}
                     onChange={(e) => setAddSiteName(e.target.value)}
-                    placeholder="e.g. Acme Online Store"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-500 transition-colors text-white"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 transition-colors text-white"
                   />
                 </div>
                 <div className="space-y-1">
@@ -707,8 +711,7 @@ export default function CredentialsTab() {
                     onBlur={() => {
                       setAddDomain((prev) => prev.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, ""));
                     }}
-                    placeholder="e.g. acmestore.com"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 text-white"
                   />
                 </div>
               </div>
@@ -720,7 +723,7 @@ export default function CredentialsTab() {
                   <select
                     value={addCategory}
                     onChange={(e) => setAddCategory(e.target.value)}
-                    className="w-full bg-neutral-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                    className="w-full bg-neutral-900 border border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand-500 text-white"
                   >
                     {TECH_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -734,7 +737,7 @@ export default function CredentialsTab() {
                   <select
                     value={addHostingType}
                     onChange={(e) => setAddHostingType(e.target.value)}
-                    className="w-full bg-neutral-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                    className="w-full bg-neutral-900 border border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand-500 text-white"
                   >
                     {HOSTING_TYPES.map((ht) => (
                       <option key={ht} value={ht}>
@@ -753,8 +756,7 @@ export default function CredentialsTab() {
                     type="text"
                     value={addLoginUrl}
                     onChange={(e) => setAddLoginUrl(e.target.value)}
-                    placeholder="https://acmestore.com/admin"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 text-white"
                   />
                 </div>
                 <div className="space-y-1">
@@ -763,14 +765,13 @@ export default function CredentialsTab() {
                     type="email"
                     value={addEmail}
                     onChange={(e) => setAddEmail(e.target.value)}
-                    placeholder="client@acmestore.com"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 text-white"
                   />
                 </div>
               </div>
 
               {/* Username & Password */}
-              <div className="p-4 bg-white/[0.03] border border-white/10 rounded-2xl space-y-3">
+              <div className="p-3.5 bg-white/[0.03] border border-white/10 rounded-2xl space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">
                     Admin Login Credentials
@@ -790,7 +791,7 @@ export default function CredentialsTab() {
                       data-form-type="other"
                       value={addUsername}
                       onChange={(e) => setAddUsername(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 text-white"
                     />
                   </div>
                   <div className="space-y-1">
@@ -808,12 +809,12 @@ export default function CredentialsTab() {
                         required
                         value={addPassword}
                         onChange={(e) => setAddPassword(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 pr-10 text-sm outline-none focus:border-brand-500 text-white"
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 pr-10 text-sm outline-none focus:border-brand-500 text-white"
                       />
                       <button
                         type="button"
                         onClick={() => setAddShowPassword(!addShowPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
                       >
                         {addShowPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -823,7 +824,7 @@ export default function CredentialsTab() {
               </div>
 
               {/* Server / Shared Hosting / cPanel / Plesk Details */}
-              <div className="p-4 bg-white/[0.03] border border-white/10 rounded-2xl space-y-3">
+              <div className="p-3.5 bg-white/[0.03] border border-white/10 rounded-2xl space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-white">
                     Server / Shared Hosting / cPanel / Plesk (Optional)
@@ -922,19 +923,28 @@ export default function CredentialsTab() {
                     <label className="text-xs font-semibold text-gray-400 block">
                       Password / Key
                     </label>
-                    <input
-                      type="text"
-                      name="site_server_password"
-                      autoComplete="off"
-                      data-lpignore="true"
-                      data-1p-ignore="true"
-                      data-bwignore="true"
-                      data-form-type="other"
-                      style={{ WebkitTextSecurity: "disc" } as any}
-                      value={addServerPass}
-                      onChange={(e) => setAddServerPass(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 text-white"
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        name="site_server_password"
+                        autoComplete="off"
+                        data-lpignore="true"
+                        data-1p-ignore="true"
+                        data-bwignore="true"
+                        data-form-type="other"
+                        style={{ WebkitTextSecurity: addShowServerPass ? "none" : "disc" } as any}
+                        value={addServerPass}
+                        onChange={(e) => setAddServerPass(e.target.value)}
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 pr-10 text-sm outline-none focus:border-brand-500 text-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setAddShowServerPass(!addShowServerPass)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
+                      >
+                        {addShowServerPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -954,7 +964,7 @@ export default function CredentialsTab() {
 
               </div>
 
-              <div className="flex justify-end gap-3 p-6 pt-4 border-t border-white/10 shrink-0 bg-[#0c0c0e]">
+              <div className="flex justify-end gap-3 px-6 py-4 border-t border-white/10 shrink-0 bg-[#0c0c0e]">
                 <button
                   type="button"
                   onClick={() => setIsAddOpen(false)}
@@ -977,14 +987,15 @@ export default function CredentialsTab() {
 
       {/* Edit Credential Modal */}
       {editingCred && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md px-4">
-          <div className="bg-black border border-white/10 rounded-3xl w-full max-w-4xl max-h-[85vh] relative shadow-2xl text-white flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between p-6 pb-4 border-b border-white/10 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
+          <div className="bg-black border border-white/10 rounded-3xl w-full max-w-4xl max-h-[92vh] relative shadow-2xl text-white flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 shrink-0">
               <div>
                 <h3 className="text-lg font-bold text-white">Edit Website Credentials</h3>
                 <p className="text-xs text-gray-400">{editingCred.site_name}</p>
               </div>
               <button
+                type="button"
                 onClick={() => setEditingCred(null)}
                 className="p-2 hover:bg-white/10 rounded-full text-gray-400 hover:text-white transition-colors cursor-pointer"
               >
@@ -992,8 +1003,8 @@ export default function CredentialsTab() {
               </button>
             </div>
 
-            <form onSubmit={handleEditSubmit} autoComplete="off" data-form-type="other" className="flex flex-col flex-1 overflow-hidden">
-              <div className="flex-1 overflow-y-auto p-6 space-y-4">
+            <form onSubmit={handleEditSubmit} autoComplete="off" data-form-type="other" className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar overscroll-contain px-6 py-4 space-y-3.5">
                 {/* Site Name & Domain */}
                 <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
@@ -1003,8 +1014,7 @@ export default function CredentialsTab() {
                     required
                     value={editSiteName}
                     onChange={(e) => setEditSiteName(e.target.value)}
-                    placeholder="e.g. Acme Online Store"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-500 transition-colors text-white"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 transition-colors text-white"
                   />
                 </div>
                 <div className="space-y-1">
@@ -1013,8 +1023,7 @@ export default function CredentialsTab() {
                     type="text"
                     value={editDomain}
                     onChange={(e) => setEditDomain(e.target.value)}
-                    placeholder="e.g. acmestore.com"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 text-white"
                   />
                 </div>
               </div>
@@ -1026,7 +1035,7 @@ export default function CredentialsTab() {
                   <select
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value)}
-                    className="w-full bg-neutral-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                    className="w-full bg-neutral-900 border border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand-500 text-white"
                   >
                     {TECH_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -1040,7 +1049,7 @@ export default function CredentialsTab() {
                   <select
                     value={editHostingType}
                     onChange={(e) => setEditHostingType(e.target.value)}
-                    className="w-full bg-neutral-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                    className="w-full bg-neutral-900 border border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand-500 text-white"
                   >
                     {HOSTING_TYPES.map((ht) => (
                       <option key={ht} value={ht}>
@@ -1059,8 +1068,7 @@ export default function CredentialsTab() {
                     type="text"
                     value={editLoginUrl}
                     onChange={(e) => setEditLoginUrl(e.target.value)}
-                    placeholder="https://acmestore.com/admin"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 text-white"
                   />
                 </div>
                 <div className="space-y-1">
@@ -1069,14 +1077,13 @@ export default function CredentialsTab() {
                     type="email"
                     value={editEmail}
                     onChange={(e) => setEditEmail(e.target.value)}
-                    placeholder="client@acmestore.com"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 text-white"
                   />
                 </div>
               </div>
 
               {/* Username & Password */}
-              <div className="p-4 bg-white/[0.03] border border-white/10 rounded-2xl space-y-3">
+              <div className="p-3.5 bg-white/[0.03] border border-white/10 rounded-2xl space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">
                     Admin Login Credentials
@@ -1096,7 +1103,7 @@ export default function CredentialsTab() {
                       data-form-type="other"
                       value={editUsername}
                       onChange={(e) => setEditUsername(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-500 text-white"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 text-white"
                     />
                   </div>
                   <div className="space-y-1">
@@ -1114,12 +1121,12 @@ export default function CredentialsTab() {
                         required
                         value={editPassword}
                         onChange={(e) => setEditPassword(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 pr-10 text-sm outline-none focus:border-brand-500 text-white"
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 pr-10 text-sm outline-none focus:border-brand-500 text-white"
                       />
                       <button
                         type="button"
                         onClick={() => setEditShowPassword(!editShowPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
                       >
                         {editShowPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -1129,7 +1136,7 @@ export default function CredentialsTab() {
               </div>
 
               {/* Server / Shared Hosting / cPanel / Plesk Details */}
-              <div className="p-4 bg-white/[0.03] border border-white/10 rounded-2xl space-y-3">
+              <div className="p-3.5 bg-white/[0.03] border border-white/10 rounded-2xl space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-white">
                     Server / Shared Hosting / cPanel / Plesk (Optional)
@@ -1226,19 +1233,28 @@ export default function CredentialsTab() {
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-gray-400 block">Server Password / Key</label>
-                    <input
-                      type="text"
-                      name="edit_site_server_password"
-                      autoComplete="off"
-                      data-lpignore="true"
-                      data-1p-ignore="true"
-                      data-bwignore="true"
-                      data-form-type="other"
-                      style={{ WebkitTextSecurity: "disc" } as any}
-                      value={editServerPass}
-                      onChange={(e) => setEditServerPass(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-brand-500 text-white"
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        name="edit_site_server_password"
+                        autoComplete="off"
+                        data-lpignore="true"
+                        data-1p-ignore="true"
+                        data-bwignore="true"
+                        data-form-type="other"
+                        style={{ WebkitTextSecurity: editShowServerPass ? "none" : "disc" } as any}
+                        value={editServerPass}
+                        onChange={(e) => setEditServerPass(e.target.value)}
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 pr-10 text-sm outline-none focus:border-brand-500 text-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setEditShowServerPass(!editShowServerPass)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
+                      >
+                        {editShowServerPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1258,7 +1274,7 @@ export default function CredentialsTab() {
 
               </div>
 
-              <div className="flex justify-end gap-3 p-6 pt-4 border-t border-white/10 shrink-0 bg-[#0c0c0e]">
+              <div className="flex justify-end gap-3 px-6 py-4 border-t border-white/10 shrink-0 bg-[#0c0c0e]">
                 <button
                   type="button"
                   onClick={() => setEditingCred(null)}

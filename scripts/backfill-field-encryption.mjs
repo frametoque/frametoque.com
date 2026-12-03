@@ -5,6 +5,7 @@ const CIPHER_ALGORITHM = "aes-256-gcm";
 const CURRENT_VERSION = "v1";
 
 const rawKey =
+  process.env.APP_MASTER_KEY ||
   process.env.APP_FIELD_ENCRYPTION_KEY ||
   process.env.CREDENTIALS_ENCRYPTION_KEY ||
   "dev-frametoque-field-vault-master-key-2026";

@@ -4,7 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import SWRegister from "../lib/sw-register";
-import SnowfallWrapper from "@/components/SnowfallWrapper";
+import ChristmasSnowfall from "@/components/ChristmasSnowfall";
 import FloatingButtons from '@/components/FloatingButtons';
 import type { Metadata } from 'next'
 import localFont from "next/font/local";
@@ -263,7 +263,7 @@ export default function RootLayout({ children }) {
             {children}
             <Analytics />
             <FloatingButtons />
-            <SnowfallWrapper />
+            <ChristmasSnowfall />
             <UmamiScript />
           </CartProvider>
         </ClerkProvider>
