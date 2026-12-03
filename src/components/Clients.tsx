@@ -24,9 +24,15 @@ export default function Clients() {
       if (!slider) return;
   
       let speed = 0.8;
-      let animation;
-  
+      let animation = 0;
+      let isVisible = false;
+
       const autoScroll = () => {
+        if (!isVisible) {
+          animation = 0;
+          return;
+        }
+
         slider.scrollLeft += speed;
 
         if (slider.scrollLeft >= slider.scrollWidth / 2) {
@@ -35,10 +41,25 @@ export default function Clients() {
 
         animation = requestAnimationFrame(autoScroll);
       };
-  
-      animation = requestAnimationFrame(autoScroll);
-  
-      return () => cancelAnimationFrame(animation);
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting;
+          if (isVisible && !animation) {
+            animation = requestAnimationFrame(autoScroll);
+          } else if (!isVisible && animation) {
+            cancelAnimationFrame(animation);
+            animation = 0;
+          }
+        },
+        { threshold: 0 }
+      );
+      observer.observe(slider);
+
+      return () => {
+        observer.disconnect();
+        if (animation) cancelAnimationFrame(animation);
+      };
     }, []);
   
     useEffect(() => {

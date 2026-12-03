@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 export function isChristmasSeason(now: Date = new Date()): boolean {
@@ -21,16 +21,45 @@ export function isSeasonalEffectsAllowed(): boolean {
   return true;
 }
 
-interface Snowflake {
-  x: number;
-  y: number;
-  radius: number;
-  speedY: number;
-  speedX: number;
-  phase: number;
-  phaseSpeed: number;
-  alpha: number;
+function buildSnowTileUri(
+  size: number,
+  colorHex: string,
+  flakes: ReadonlyArray<readonly [cx: number, cy: number, r: number, opacity: number]>
+): string {
+  const circles = flakes
+    .map(
+      ([cx, cy, r, opacity]) =>
+        `<circle cx='${cx}' cy='${cy}' r='${r}' fill='${colorHex}' fill-opacity='${opacity}'/>`
+    )
+    .join("");
+  return `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'>${circles}</svg>`
+  )}")`;
 }
+
+const LAYER_1_FLAKES = [
+  [64, 52, 1.5, 0.34],
+  [248, 128, 2.1, 0.48],
+  [136, 274, 1.7, 0.42],
+  [352, 344, 1.4, 0.3],
+] as const;
+
+const LAYER_2_FLAKES = [
+  [104, 88, 2.7, 0.65],
+  [392, 236, 3.2, 0.72],
+  [216, 452, 2.4, 0.56],
+] as const;
+
+const TILES = {
+  dark: {
+    layer1: buildSnowTileUri(420, "#ffffff", LAYER_1_FLAKES),
+    layer2: buildSnowTileUri(560, "#ffffff", LAYER_2_FLAKES),
+  },
+  light: {
+    layer1: buildSnowTileUri(420, "#8cb9e1", LAYER_1_FLAKES),
+    layer2: buildSnowTileUri(560, "#8cb9e1", LAYER_2_FLAKES),
+  },
+} as const;
 
 interface ChristmasSnowfallProps {
   tone?: "auto" | "light" | "dark";
@@ -42,28 +71,23 @@ export function ChristmasSnowfall({
   className = "z-[9999]",
 }: ChristmasSnowfallProps = {}) {
   const pathname = usePathname();
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [enabled, setEnabled] = useState<boolean>(false);
 
   useEffect(() => {
-    const checkState = () => {
-      const reducedMotion =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const inSeason = isChristmasSeason();
-      const userAllowed = isSeasonalEffectsAllowed();
-      setEnabled(!reducedMotion && inSeason && userAllowed);
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const update = (allowed: boolean) => {
+      setEnabled(!motionQuery.matches && isChristmasSeason() && allowed);
     };
+
+    const checkState = () => update(isSeasonalEffectsAllowed());
 
     checkState();
 
     const handleToggle = (e: Event) => {
       const custom = e as CustomEvent<boolean>;
       if (typeof custom.detail === "boolean") {
-        const reducedMotion =
-          typeof window !== "undefined" &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        setEnabled(!reducedMotion && isChristmasSeason() && custom.detail);
+        update(custom.detail);
       } else {
         checkState();
       }
@@ -71,110 +95,46 @@ export function ChristmasSnowfall({
 
     window.addEventListener("seasonal-effects:change", handleToggle);
     window.addEventListener("storage", checkState);
-    document.addEventListener("visibilitychange", checkState);
+    motionQuery.addEventListener("change", checkState);
     return () => {
       window.removeEventListener("seasonal-effects:change", handleToggle);
       window.removeEventListener("storage", checkState);
-      document.removeEventListener("visibilitychange", checkState);
+      motionQuery.removeEventListener("change", checkState);
     };
   }, []);
 
-  useEffect(() => {
-    if (!enabled) return;
-
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animationId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const isLightRoute = pathname?.startsWith("/rentals") ?? false;
-    const isDark =
-      tone === "dark" ? true : tone === "light" ? false : !isLightRoute;
-
-    // Generate balanced snowflake particles
-    const count = Math.min(50, Math.max(25, Math.floor(width / 35)));
-    const flakes: Snowflake[] = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: 1.2 + Math.random() * 2.4,
-      speedY: 0.4 + Math.random() * 0.9,
-      speedX: 0,
-      phase: Math.random() * Math.PI * 2,
-      phaseSpeed: 0.01 + Math.random() * 0.02,
-      alpha: 0.25 + Math.random() * 0.55,
-    }));
-
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    const render = () => {
-      if (document.hidden) {
-        animationId = requestAnimationFrame(render);
-        return;
-      }
-
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = 0; i < flakes.length; i++) {
-        const flake = flakes[i];
-
-        flake.phase += flake.phaseSpeed;
-        flake.speedX = Math.sin(flake.phase) * 0.45;
-        flake.y += flake.speedY;
-        flake.x += flake.speedX;
-
-        // Wrap around vertically & horizontally
-        if (flake.y > height + 10) {
-          flake.y = -10;
-          flake.x = Math.random() * width;
-        }
-        if (flake.x > width + 10) {
-          flake.x = -10;
-        } else if (flake.x < -10) {
-          flake.x = width + 10;
-        }
-
-        ctx.beginPath();
-        ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-
-        if (isDark) {
-          ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
-        } else {
-          ctx.fillStyle = `rgba(140, 185, 225, ${flake.alpha * 0.75})`;
-        }
-
-        ctx.fill();
-      }
-
-      animationId = requestAnimationFrame(render);
-    };
-
-    animationId = requestAnimationFrame(render);
-
-    return () => {
-      cancelAnimationFrame(animationId);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [enabled, pathname, tone]);
-
   if (!enabled) return null;
 
+  const isLightRoute = pathname?.startsWith("/rentals") ?? false;
+  const isDark =
+    tone === "dark" ? true : tone === "light" ? false : !isLightRoute;
+  const tiles = isDark ? TILES.dark : TILES.light;
+
   return (
-    <canvas
-      ref={canvasRef}
+    <div
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 h-full w-full select-none ${className}`}
-    />
+      className={`pointer-events-none fixed inset-0 overflow-hidden select-none ${className}`}
+      style={{ contain: "strict", opacity: isDark ? 1 : 0.75 }}
+    >
+      <div
+        className="ft-snow-layer-1 absolute -left-6 -right-6 bottom-0"
+        style={{
+          top: "-420px",
+          backgroundImage: tiles.layer1,
+          backgroundSize: "420px 420px",
+          backgroundRepeat: "repeat",
+        }}
+      />
+      <div
+        className="ft-snow-layer-2 absolute -left-6 -right-6 bottom-0"
+        style={{
+          top: "-560px",
+          backgroundImage: tiles.layer2,
+          backgroundSize: "560px 560px",
+          backgroundRepeat: "repeat",
+        }}
+      />
+    </div>
   );
 }
 
