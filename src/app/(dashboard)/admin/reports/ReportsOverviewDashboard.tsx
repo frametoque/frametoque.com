@@ -20,11 +20,7 @@ import {
   ReferenceLine,
 } from "recharts";
 import {
-  TrendingUp,
-  TrendingDown,
-  DollarSign,
   Activity,
-  Layers,
 } from "lucide-react";
 
 interface ReportsOverviewProps {
@@ -515,36 +511,33 @@ export default function ReportsOverviewDashboard({
             <div className="flex items-center bg-black/40 border border-white/10 p-1 rounded-2xl">
               <button
                 onClick={() => setHeroView("cashflow")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
                   heroView === "cashflow"
                     ? "bg-white text-black font-semibold shadow-sm"
                     : "text-gray-400 hover:text-white"
                 }`}
               >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>Money In vs Out</span>
+                Money In vs Out
               </button>
               <button
                 onClick={() => setHeroView("net_margin")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
                   heroView === "net_margin"
                     ? "bg-white text-black font-semibold shadow-sm"
                     : "text-gray-400 hover:text-white"
                 }`}
               >
-                <DollarSign className="w-3.5 h-3.5" />
-                <span>Profit & Margin</span>
+                Profit & Margin
               </button>
               <button
                 onClick={() => setHeroView("cumulative")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
                   heroView === "cumulative"
                     ? "bg-white text-black font-semibold shadow-sm"
                     : "text-gray-400 hover:text-white"
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
-                <span>Total Savings</span>
+                Total Savings
               </button>
             </div>
 
