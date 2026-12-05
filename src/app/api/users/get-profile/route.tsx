@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { requireUserSession, AuthError } from '@/lib/auth-guard';
-import { decryptField } from '@/lib/crypto-vault';
+import { decryptClientField } from '@/lib/crypto-vault';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,6 +30,7 @@ export async function GET(request: Request) {
     try {
       rows = await sql`
         SELECT
+          id,
           clerk_id,
           email,
           full_name,
@@ -46,6 +47,7 @@ export async function GET(request: Request) {
     } catch {
       rows = await sql`
         SELECT
+          id,
           clerk_id,
           email,
           full_name,
@@ -63,6 +65,7 @@ export async function GET(request: Request) {
       try {
         rows = await sql`
           SELECT
+            id,
             clerk_id,
             email,
             full_name,
@@ -79,6 +82,7 @@ export async function GET(request: Request) {
       } catch {
         rows = await sql`
           SELECT
+            id,
             clerk_id,
             email,
             full_name,
@@ -111,8 +115,8 @@ export async function GET(request: Request) {
       });
     }
 
-    const effectivePhone = (user.phone_encrypted ? decryptField(user.phone_encrypted, `client:phone:${user.clerk_id || clerkId}`) : null) || user.phone || '';
-    const effectiveAddress = (user.address_encrypted ? decryptField(user.address_encrypted, `client:address:${user.clerk_id || clerkId}`) : null) || user.address || '';
+    const effectivePhone = decryptClientField(user.phone_encrypted, user.phone, 'phone', user.id, user.clerk_id || clerkId) || '';
+    const effectiveAddress = decryptClientField(user.address_encrypted, user.address, 'address', user.id, user.clerk_id || clerkId) || '';
 
     return NextResponse.json({
       success: true,

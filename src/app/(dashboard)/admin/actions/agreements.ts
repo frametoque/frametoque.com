@@ -210,7 +210,7 @@ export async function createAgreement(data: any) {
           ${parseFloat(data.final_payment) || 0},
           ${data.payment_methods || 'Bank Transfer'},
           ${parseInt(data.revision_rounds) || 3},
-          ${data.hosting_preference || 'Option A — Free Hosting'},
+          ${data.hosting_preference || 'Option A - Free Hosting'},
           ${data.representative_name},
           ${data.representative_signature || null},
           'pending'
@@ -241,7 +241,7 @@ export async function createAgreement(data: any) {
           ${parseFloat(data.final_payment) || 0},
           ${data.payment_methods || 'Bank Transfer'},
           ${parseInt(data.revision_rounds) || 3},
-          ${data.hosting_preference || 'Option A — Free Hosting'},
+          ${data.hosting_preference || 'Option A - Free Hosting'},
           ${data.representative_name},
           ${data.representative_signature || null},
           'pending'
@@ -287,7 +287,7 @@ export async function updateAgreement(id: number, data: any) {
           final_payment = ${parseFloat(data.final_payment) || 0},
           payment_methods = ${data.payment_methods || 'Bank Transfer'},
           revision_rounds = ${parseInt(data.revision_rounds) || 3},
-          hosting_preference = ${data.hosting_preference || 'Option A — Free Hosting'},
+          hosting_preference = ${data.hosting_preference || 'Option A - Free Hosting'},
           representative_name = ${data.representative_name},
           representative_signature = ${data.representative_signature || null},
           status = ${data.status || 'pending'}
@@ -313,7 +313,7 @@ export async function updateAgreement(id: number, data: any) {
           final_payment = ${parseFloat(data.final_payment) || 0},
           payment_methods = ${data.payment_methods || 'Bank Transfer'},
           revision_rounds = ${parseInt(data.revision_rounds) || 3},
-          hosting_preference = ${data.hosting_preference || 'Option A — Free Hosting'},
+          hosting_preference = ${data.hosting_preference || 'Option A - Free Hosting'},
           representative_name = ${data.representative_name},
           representative_signature = ${data.representative_signature || null},
           status = ${data.status || 'pending'}

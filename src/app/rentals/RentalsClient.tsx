@@ -148,7 +148,7 @@ export default function RentalsClient({ initialProducts, categories, initialCate
           transition={{ duration: 0.5, delay: 0.14, ease: "easeOut" }}
           className="text-xs sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed"
         >
-          Cinema cameras, prime lenses, lighting, audio gear, and mounts — all tested, verified, and ready for your next shoot.
+          Cinema cameras, prime lenses, lighting, audio gear, and mounts - all tested, verified, and ready for your next shoot.
         </motion.p>
 
         {/* Action Buttons */}

@@ -455,11 +455,11 @@ const handleDelete = async (id: number) => {
               <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-400">Client</span>
-                  <span className="text-white font-medium">{pendingConfirmRow.client || '—'}</span>
+                  <span className="text-white font-medium">{pendingConfirmRow.client || '-'}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-400">Quotation</span>
-                  <span className="text-white font-medium">{pendingConfirmRow.desc || '—'}</span>
+                  <span className="text-white font-medium">{pendingConfirmRow.desc || '-'}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-400">Amount</span>

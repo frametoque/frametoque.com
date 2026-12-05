@@ -498,11 +498,21 @@ export default function AdminInvoicePage() {
           {/* Project Name */}
           <div className="bg-white/5 border border-white/10 rounded-3xl p-6">
             <h2 className="text-xl font-bold text-white mb-2">{invoice.project_name || "Untitled Project"}</h2>
-            {invoice.client_name && <p className="text-gray-300 font-medium text-sm">{invoice.client_name}</p>}
-            {invoice.billing_address && <p className="text-gray-400 text-sm mt-1">{invoice.billing_address}</p>}
-            <p className="text-gray-400 text-sm mt-1 flex items-center gap-2">
-              Client Email: <span className="text-white">{invoice.user_email}</span>
-            </p>
+            {invoice.client_name && !String(invoice.client_name).toLowerCase().includes("@client.local") && (
+              <p className="text-gray-300 font-medium text-sm">{invoice.client_name}</p>
+            )}
+            {invoice.billing_address && (
+              <p className="text-gray-400 text-sm mt-1">{invoice.billing_address}</p>
+            )}
+            {invoice.user_email && !String(invoice.user_email).toLowerCase().includes("@client.local") ? (
+              <p className="text-gray-400 text-sm mt-1 flex items-center gap-2">
+                Client Email: <span className="text-white">{invoice.user_email}</span>
+              </p>
+            ) : invoice.client_phone ? (
+              <p className="text-gray-400 text-sm mt-1 flex items-center gap-2">
+                Client Mobile: <span className="text-white">{invoice.client_phone}</span>
+              </p>
+            ) : null}
           </div>
 
           {/* Details Grid */}

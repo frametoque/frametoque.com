@@ -625,7 +625,7 @@ export default function ServicesAdminPage() {
                             return pkgs[0]?.price ? (
                               <span className="font-semibold text-white">LKR {pkgs[0].price}</span>
                             ) : (
-                              <span className="text-gray-600">—</span>
+                              <span className="text-gray-600">-</span>
                             );
                           })()}
                         </td>

@@ -7,7 +7,15 @@ interface Client {
   id: string | number;
   name: string;
   email: string;
+  phone?: string | null;
 }
+
+const getClientContactLabel = (client: Client) => {
+  if (client.email && !client.email.toLowerCase().includes("@client.local")) {
+    return client.email;
+  }
+  return client.phone || "No email provided";
+};
 
 interface ClientComboboxProps {
   name: string;
@@ -39,7 +47,8 @@ export default function ClientCombobox({ name, value, onChange, clients, loading
     const s = search.toLowerCase();
     return clients.filter(c => 
       (c.name || "").toLowerCase().includes(s) || 
-      (c.email || "").toLowerCase().includes(s)
+      (c.email || "").toLowerCase().includes(s) ||
+      (c.phone || "").toLowerCase().includes(s)
     );
   }, [clients, search]);
 
@@ -57,7 +66,7 @@ export default function ClientCombobox({ name, value, onChange, clients, loading
         className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors flex justify-between items-center text-left"
       >
         <span className={value ? "text-white" : "text-gray-400"}>
-          {loading ? "Loading clients..." : value === "new" ? "+ Create New Client" : selectedClient ? `${selectedClient.name} (${selectedClient.email})` : "Choose a client..."}
+          {loading ? "Loading clients..." : value === "new" ? "+ Create New Client" : selectedClient ? `${selectedClient.name} (${getClientContactLabel(selectedClient)})` : "Choose a client..."}
         </span>
         <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -69,7 +78,7 @@ export default function ClientCombobox({ name, value, onChange, clients, loading
             <input
               type="text"
               autoFocus
-              placeholder="Search by name or email..."
+              placeholder="Search by name, email, or phone..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-full bg-transparent border-none outline-none text-sm py-2 text-white"
@@ -93,7 +102,7 @@ export default function ClientCombobox({ name, value, onChange, clients, loading
                 className={`w-full text-left px-4 py-3 text-sm hover:bg-white/10 transition-colors ${String(c.id) === String(value) ? 'bg-white/5 text-white' : 'text-gray-300'}`}
               >
                 <div className="font-medium">{c.name}</div>
-                <div className="text-xs text-gray-500">{c.email}</div>
+                <div className="text-xs text-gray-500">{getClientContactLabel(c)}</div>
               </button>
             ))}
             

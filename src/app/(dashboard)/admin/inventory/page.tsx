@@ -839,7 +839,7 @@ export default function InventoryPage() {
                         ) : item.purchase_date ? (
                           <span>{new Date(item.purchase_date).toLocaleDateString()}</span>
                         ) : (
-                          <span className="text-gray-600">—</span>
+                          <span className="text-gray-600">-</span>
                         )}
                       </td>
 
@@ -849,13 +849,13 @@ export default function InventoryPage() {
                           <div>
                             <span className="text-[10px] text-gray-500 uppercase font-semibold mr-1">Est:</span>
                             <span className="text-amber-300 font-medium">
-                              {item.estimated_price || item.purchase_price ? formatLKR(item.estimated_price || item.purchase_price) : "—"}
+                              {item.estimated_price || item.purchase_price ? formatLKR(item.estimated_price || item.purchase_price) : "-"}
                             </span>
                           </div>
                         ) : item.purchase_price ? (
                           <span className="text-gray-300 font-medium">{formatLKR(item.purchase_price)}</span>
                         ) : (
-                          <span className="text-gray-600">—</span>
+                          <span className="text-gray-600">-</span>
                         )}
                       </td>
                       <td className="py-4 px-6 text-right">
@@ -1096,7 +1096,7 @@ export default function InventoryPage() {
                         onChange={e => setFormData(prev => ({ ...prev, expense_id: e.target.value }))}
                         className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500"
                       >
-                        <option value="" className="bg-[#1a1a1a]">— None —</option>
+                        <option value="" className="bg-[#1a1a1a]">- None -</option>
                         {expenses.map(exp => (
                           <option key={exp.id} value={String(exp.id)} className="bg-[#1a1a1a]">
                             {exp.date} · {exp.description} · {formatLKR(exp.amount)}
@@ -1210,7 +1210,7 @@ export default function InventoryPage() {
         <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200" onClick={() => setViewingItem(null)}>
           <div className="bg-[#0c0c0e] border border-white/10 rounded-3xl w-full max-w-5xl max-h-[90vh] shadow-2xl overflow-hidden flex flex-col md:flex-row" onClick={e => e.stopPropagation()}>
             
-            {/* Left Panel — Item Info */}
+            {/* Left Panel - Item Info */}
             <div className="w-full md:w-72 shrink-0 bg-[#111111] border-b md:border-b-0 md:border-r border-white/10 p-6 flex flex-col gap-5 overflow-y-auto">
               <div className="flex items-start justify-between">
                 <div>
@@ -1294,7 +1294,7 @@ export default function InventoryPage() {
               </div>
             </div>
 
-            {/* Right Panel — Tabs for Invoice / Warranty */}
+            {/* Right Panel - Tabs for Invoice / Warranty */}
             {(() => {
               const activeInvoiceUrl = viewingItem.purchase_invoice_url || viewingItem.expense_receipt_url;
               return (

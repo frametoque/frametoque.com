@@ -104,7 +104,7 @@ export async function POST(
   /* 1. Authenticate via Clerk session */
   const session = await getSessionUser();
   if (!session || !session.userId) {
-    return NextResponse.json({ error: "Unauthorized — please sign in" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized - please sign in" }, { status: 401 });
   }
 
   try {
@@ -266,7 +266,7 @@ export async function POST(
 
     const backLines = [
       `Invoice ID: ${invoice_id}`,
-      `Project: ${invoice.project_name ?? "—"}`,
+      `Project: ${invoice.project_name ?? "-"}`,
       `Date: ${formatDate(invoice.date)}`,
       `Subtotal: ${formatMoney(subtotal, currency)}`,
       ...(discount > 0 ? [`Discount: −${formatMoney(discount, currency)}`] : []),

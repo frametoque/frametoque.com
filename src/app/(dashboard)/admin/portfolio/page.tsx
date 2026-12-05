@@ -772,7 +772,7 @@ export default function PortfolioAdminPage() {
     } else if (activeCategory === "video-editing" || activeCategory === "videography" || activeCategory === "event-productions") {
       if (!formData.url.trim()) return alert("Video URL is required.");
     }
-    // Photography uses its own handleSaveNewPhotoEvent — skip here
+    // Photography uses its own handleSaveNewPhotoEvent - skip here
 
     setSaving(true);
     try {
@@ -1586,7 +1586,7 @@ export default function PortfolioAdminPage() {
                 </div>
               )}
 
-              {/* ADAPTIVE FORM: PHOTOGRAPHY — Bulk Upload New Event */}
+              {/* ADAPTIVE FORM: PHOTOGRAPHY - Bulk Upload New Event */}
               {activeCategory === "photography" && (
                 <div className="flex flex-col gap-6">
                   {/* Event Name */}

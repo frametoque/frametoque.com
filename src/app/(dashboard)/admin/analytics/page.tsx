@@ -53,7 +53,7 @@ const deviceColorMap: Record<string, string> = {
 // Zoom levels for the Traffic chart's X-axis, mapped to the dateRange values
 // already supported by getAnalyticsData. Changing zoom re-fetches data at a
 // different time window AND server-side unit (hour/day/week/month), so the
-// chart genuinely shows more/less granular data — not just a client-side
+// chart genuinely shows more/less granular data - not just a client-side
 // re-grouping of the same points.
 const CHART_ZOOM_LEVELS = [
   { key: "year",  label: "Year" },   // 1 point per calendar year
@@ -372,7 +372,7 @@ export default function AnalyticsPage() {
         )}
       </div>
 
-      {/* Row 1 — Pages & Sources */}
+      {/* Row 1 - Pages & Sources */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6">
           <h2 className="text-xl font-semibold mb-4">Pages</h2>
@@ -410,7 +410,7 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
-      {/* Row 2 — Environment & Locations */}
+      {/* Row 2 - Environment & Locations */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6">
           <h2 className="text-xl font-semibold mb-4">Environment</h2>

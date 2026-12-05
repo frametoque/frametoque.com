@@ -62,11 +62,11 @@
 - Production: DaVinci Resolve Studio, Adobe Premiere Pro, After Effects, Photoshop, Final Cut Pro, Sony Cinema Line, DJI Ronin.
 
 ## Featured Clients
-- **TechRolk** — E-commerce platform (live client build).
-- **Prince of Wales College** — Institutional educational portal.
-- **iTech** — SaaS subscription platform.
-- **NextVibe** — Video post-production client.
-- **CM with Janindu** — Creative production client.
+- **TechRolk** - E-commerce platform (live client build).
+- **Prince of Wales College** - Institutional educational portal.
+- **iTech** - SaaS subscription platform.
+- **NextVibe** - Video post-production client.
+- **CM with Janindu** - Creative production client.
 
 ## Legal
 - [Privacy Policy](https://frametoque.com/privacy)

@@ -1021,7 +1021,7 @@ export default function RentalsPage() {
                       onChange={(e) => setPaymentAccountId(e.target.value)}
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500"
                     >
-                      <option value="">— Primary Account —</option>
+                      <option value="">- Primary Account -</option>
                       {accounts.map((acc: any) => (
                         <option key={acc.id} value={String(acc.id)}>
                           {acc.name} ({acc.bankName || acc.type})

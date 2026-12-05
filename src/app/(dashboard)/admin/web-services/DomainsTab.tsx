@@ -2024,7 +2024,7 @@ export default function AdminOrdersPage() {
                             <div className="text-right">
                               <span className="font-bold text-xs">{formatLKR(inv.total)}</span>
                               <p className="text-[10px] text-gray-500">
-                                {inv.date ? new Date(inv.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}
+                                {inv.date ? new Date(inv.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "-"}
                               </p>
                             </div>
                           </button>
@@ -2102,7 +2102,7 @@ export default function AdminOrdersPage() {
             </button>
             <div className="p-5 border-b border-white/10">
               <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold">Renewal Invoice</p>
-              <p className="text-white font-semibold mt-0.5">{viewingRenewalInvoice.domain_name} — {viewingRenewalInvoice.invoice_id}</p>
+              <p className="text-white font-semibold mt-0.5">{viewingRenewalInvoice.domain_name} - {viewingRenewalInvoice.invoice_id}</p>
               <p className="text-xs text-gray-500 mt-0.5">{new Date(viewingRenewalInvoice.renewal_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
             </div>
             <div className="flex items-center justify-center p-6 bg-black/50 min-h-[400px]">
@@ -2242,7 +2242,7 @@ function DomainInvoiceModal({
           <X className="w-5 h-5" />
         </button>
 
-        {/* Left panel — clean receipt style */}
+        {/* Left panel - clean receipt style */}
         <div className="w-full md:w-72 shrink-0 bg-white/5 p-8 flex flex-col gap-6 border-b md:border-b-0 md:border-r border-white/10 overflow-y-auto">
           <div>
             <h3 className="text-xl font-bold text-white">Domain Provider Invoice</h3>
@@ -2309,7 +2309,7 @@ function DomainInvoiceModal({
           </div>
         </div>
 
-        {/* Right panel — invoice images & tabs */}
+        {/* Right panel - invoice images & tabs */}
         <div className="flex-1 flex flex-col min-h-0">
           {/* Tabs */}
           <div className="flex border-b border-white/10 bg-black/30">

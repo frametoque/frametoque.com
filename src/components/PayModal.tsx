@@ -648,13 +648,13 @@ export default function PayModal({ isOpen, onClose, invoice }: PayModalProps) {
                             </div>
                             <div>
                               <span className="text-gray-400 block mb-0.5">Branch</span>
-                              <span className="text-white font-semibold">{bankDetails.branch || "—"}</span>
+                              <span className="text-white font-semibold">{bankDetails.branch || "-"}</span>
                             </div>
                             <div className="col-span-2 flex justify-between items-center bg-zinc-900 border border-white/5 p-2.5 rounded-xl">
                               <div>
                                 <span className="text-gray-400 block mb-0.5">Account Number</span>
                                 <span className="text-white font-mono font-bold text-sm tracking-wide">
-                                  {bankDetails.accNumber || "—"}
+                                  {bankDetails.accNumber || "-"}
                                 </span>
                               </div>
                               <button
@@ -674,7 +674,7 @@ export default function PayModal({ isOpen, onClose, invoice }: PayModalProps) {
                             <div className="col-span-2 flex justify-between items-center bg-zinc-900 border border-white/5 p-2.5 rounded-xl">
                               <div>
                                 <span className="text-gray-400 block mb-0.5">Account Name</span>
-                                <span className="text-white font-semibold">{bankDetails.accName || "—"}</span>
+                                <span className="text-white font-semibold">{bankDetails.accName || "-"}</span>
                               </div>
                               <button
                                 type="button"

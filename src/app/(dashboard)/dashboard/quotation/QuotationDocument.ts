@@ -229,37 +229,62 @@ export async function generateQuotationPDF(quotation: any) {
   drawLabelValue("Valid Until:", formatDate(validUntilDate), 1810, 705, 42, primaryFont);
 
   // ── 2. Prepared For (Left) ────────────────────────────────────────
-  if (legal_name || client_name || billing_address || userEmail || phone) {
+  const rawName = String(legal_name || client_name || "").trim();
+  const nameToUse = rawName.toLowerCase().includes("@client.local") ? "" : rawName;
+  const rawEmail = String(quotation.client?.email || quotation.email || userEmail || "").trim();
+  const emailStr = (rawEmail && !rawEmail.toLowerCase().includes("@client.local")) ? rawEmail : "";
+  const phoneStr = String(phone || quotation.client?.phone || quotation.client_phone || "").trim();
+  const rawAddress = String(billing_address || quotation.client?.address || "").trim();
+  const addressStr = (
+    rawAddress &&
+    !rawAddress.toLowerCase().includes("@client.local") &&
+    rawAddress.toLowerCase() !== emailStr.toLowerCase()
+  ) ? rawAddress : "";
+
+  if (nameToUse || addressStr || emailStr || phoneStr) {
     const { x, y, size } = convert(980, 150, 65);
     const color       = hexToRgb("#222222");
     const normalSize  = size * 0.65;
     const lineSpacing = normalSize * 1.4;
+    const maxDetailWidth = 1450 * scaleX;
     let   currentY    = y - size;
 
-    const nameToUse = legal_name || client_name || "";
     if (nameToUse) {
       page.drawText(nameToUse, { x, y: currentY, size, font: primaryFontBold, color });
       currentY -= (size * 1.2);
     }
 
-    const emailStr = quotation.client?.email || userEmail || "";
-    const phoneStr = phone || quotation.client?.phone || "";
-
-    if (billing_address && billing_address.trim().toLowerCase() !== emailStr.toLowerCase()) {
-      const parts = billing_address.split(",").map((s: string) => s.trim()).filter(Boolean);
-      for (let i = 0; i < parts.length; i += 2) {
-         const chunk = parts.slice(i, i + 2).join(", ");
-         const textToPrint = chunk + (i + 2 < parts.length ? "," : "");
-         page.drawText(textToPrint, { x, y: currentY, size: normalSize, font: primaryFont, color });
-         currentY -= lineSpacing;
+    if (addressStr) {
+      const addressLines: string[] = [];
+      if (addressStr.includes("\n")) {
+        for (const rawLine of addressStr.split("\n")) {
+          const trimmed = rawLine.trim();
+          if (trimmed) {
+            addressLines.push(...wrapText(trimmed, primaryFont, normalSize, maxDetailWidth));
+          }
+        }
+      } else {
+        const parts = addressStr.split(",").map((s: string) => s.trim()).filter(Boolean);
+        for (let i = 0; i < parts.length; i += 2) {
+          const chunk = parts.slice(i, i + 2).join(", ");
+          const textToPrint = chunk + (i + 2 < parts.length ? "," : "");
+          addressLines.push(...wrapText(textToPrint, primaryFont, normalSize, maxDetailWidth));
+        }
+      }
+      for (const line of addressLines) {
+        page.drawText(line, { x, y: currentY, size: normalSize, font: primaryFont, color });
+        currentY -= lineSpacing;
       }
     }
-    
-    // Contact line
-    const contactStr = [phoneStr, emailStr].filter(Boolean).join(" | ");
+
+    // Contact line: emails then numbers (shows mobile no if no email)
+    const contactStr = [emailStr, phoneStr].filter(Boolean).join(" | ");
     if (contactStr) {
-      page.drawText(contactStr, { x, y: currentY, size: normalSize, font: primaryFont, color });
-      currentY -= lineSpacing;
+      const contactLines = wrapText(contactStr, primaryFont, normalSize, maxDetailWidth);
+      for (const line of contactLines) {
+        page.drawText(line, { x, y: currentY, size: normalSize, font: primaryFont, color });
+        currentY -= lineSpacing;
+      }
     }
   }
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import sql from "@/lib/db";
 import { clerkClient } from "@clerk/nextjs/server";
 import { getSessionUser } from "@/lib/auth-guard";
+import { decryptClientField } from "@/lib/crypto-vault";
 import { verifyAndSyncCardPayment } from "@/app/(dashboard)/admin/actions/payments";
 
 export const dynamic = "force-dynamic";
@@ -43,95 +44,215 @@ export async function GET(request, { params }) {
       );
     }
 
-    const result = session.isAdmin
-      ? await sql`
-          SELECT
-            i.invoice_id,
-            i.user_email,
-            i.project_name,
-            i.date,
-            i.due_date,
-            i.currency,
-            i.subtotal,
-            i.discount,
-            i.total,
-            i.advance,
-            i.total_due,
-            i.work_status,
-            i.payment_status,
-            i.created_at,
-            i.tax_rate,
-            i.bank_account_id,
-            ba.name as bank_account_name,
-            ba.account_number as bank_account_number,
-            ba.bank_name as bank_account_bank,
-            ba.branch as bank_account_branch,
-            COALESCE(ac.full_name, i.user_email) as client_name,
-            ac.address as billing_address
-          FROM public.invoices i
-          LEFT JOIN public.admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
-          LEFT JOIN public.admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM public.admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
-          WHERE i.invoice_id = ${invoice_id}
-        `
-      : userEmails.length > 1
-      ? await sql`
-          SELECT
-            i.invoice_id,
-            i.user_email,
-            i.project_name,
-            i.date,
-            i.due_date,
-            i.currency,
-            i.subtotal,
-            i.discount,
-            i.total,
-            i.advance,
-            i.total_due,
-            i.work_status,
-            i.payment_status,
-            i.created_at,
-            i.tax_rate,
-            i.bank_account_id,
-            ba.name as bank_account_name,
-            ba.account_number as bank_account_number,
-            ba.bank_name as bank_account_bank,
-            ba.branch as bank_account_branch,
-            COALESCE(ac.full_name, i.user_email) as client_name,
-            ac.address as billing_address
-          FROM public.invoices i
-          LEFT JOIN public.admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
-          LEFT JOIN public.admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM public.admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
-          WHERE i.invoice_id = ${invoice_id} AND LOWER(i.user_email) IN ${sql(userEmails)}
-        `
-      : await sql`
-          SELECT
-            i.invoice_id,
-            i.user_email,
-            i.project_name,
-            i.date,
-            i.due_date,
-            i.currency,
-            i.subtotal,
-            i.discount,
-            i.total,
-            i.advance,
-            i.total_due,
-            i.work_status,
-            i.payment_status,
-            i.created_at,
-            i.tax_rate,
-            i.bank_account_id,
-            ba.name as bank_account_name,
-            ba.account_number as bank_account_number,
-            ba.bank_name as bank_account_bank,
-            ba.branch as bank_account_branch,
-            COALESCE(ac.full_name, i.user_email) as client_name,
-            ac.address as billing_address
-          FROM public.invoices i
-          LEFT JOIN public.admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
-          LEFT JOIN public.admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM public.admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
-          WHERE i.invoice_id = ${invoice_id} AND LOWER(i.user_email) = ${userEmails[0]}
-        `;
+    let result: any[];
+    try {
+      result = session.isAdmin
+        ? await sql`
+            SELECT
+              i.invoice_id,
+              i.user_email,
+              i.project_name,
+              i.date,
+              i.due_date,
+              i.currency,
+              i.subtotal,
+              i.discount,
+              i.total,
+              i.advance,
+              i.total_due,
+              i.work_status,
+              i.payment_status,
+              i.created_at,
+              i.tax_rate,
+              i.legal_name,
+              i.bank_account_id,
+              ba.name as bank_account_name,
+              ba.account_number as bank_account_number,
+              ba.bank_name as bank_account_bank,
+              ba.branch as bank_account_branch,
+              COALESCE(ac.full_name, i.user_email) as client_name,
+              ac.id as client_id,
+              ac.clerk_id as client_clerk_id,
+              ac.phone as client_phone,
+              ac.phone_encrypted as client_phone_encrypted,
+              ac.address as billing_address,
+              ac.address_encrypted as client_address_encrypted
+            FROM public.invoices i
+            LEFT JOIN public.admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
+            LEFT JOIN public.admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM public.admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
+            WHERE i.invoice_id = ${invoice_id}
+          `
+        : userEmails.length > 1
+        ? await sql`
+            SELECT
+              i.invoice_id,
+              i.user_email,
+              i.project_name,
+              i.date,
+              i.due_date,
+              i.currency,
+              i.subtotal,
+              i.discount,
+              i.total,
+              i.advance,
+              i.total_due,
+              i.work_status,
+              i.payment_status,
+              i.created_at,
+              i.tax_rate,
+              i.legal_name,
+              i.bank_account_id,
+              ba.name as bank_account_name,
+              ba.account_number as bank_account_number,
+              ba.bank_name as bank_account_bank,
+              ba.branch as bank_account_branch,
+              COALESCE(ac.full_name, i.user_email) as client_name,
+              ac.id as client_id,
+              ac.clerk_id as client_clerk_id,
+              ac.phone as client_phone,
+              ac.phone_encrypted as client_phone_encrypted,
+              ac.address as billing_address,
+              ac.address_encrypted as client_address_encrypted
+            FROM public.invoices i
+            LEFT JOIN public.admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
+            LEFT JOIN public.admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM public.admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
+            WHERE i.invoice_id = ${invoice_id} AND LOWER(i.user_email) IN ${sql(userEmails)}
+          `
+        : await sql`
+            SELECT
+              i.invoice_id,
+              i.user_email,
+              i.project_name,
+              i.date,
+              i.due_date,
+              i.currency,
+              i.subtotal,
+              i.discount,
+              i.total,
+              i.advance,
+              i.total_due,
+              i.work_status,
+              i.payment_status,
+              i.created_at,
+              i.tax_rate,
+              i.legal_name,
+              i.bank_account_id,
+              ba.name as bank_account_name,
+              ba.account_number as bank_account_number,
+              ba.bank_name as bank_account_bank,
+              ba.branch as bank_account_branch,
+              COALESCE(ac.full_name, i.user_email) as client_name,
+              ac.id as client_id,
+              ac.clerk_id as client_clerk_id,
+              ac.phone as client_phone,
+              ac.phone_encrypted as client_phone_encrypted,
+              ac.address as billing_address,
+              ac.address_encrypted as client_address_encrypted
+            FROM public.invoices i
+            LEFT JOIN public.admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
+            LEFT JOIN public.admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM public.admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
+            WHERE i.invoice_id = ${invoice_id} AND LOWER(i.user_email) = ${userEmails[0]}
+          `;
+    } catch {
+      result = session.isAdmin
+        ? await sql`
+            SELECT
+              i.invoice_id,
+              i.user_email,
+              i.project_name,
+              i.date,
+              i.due_date,
+              i.currency,
+              i.subtotal,
+              i.discount,
+              i.total,
+              i.advance,
+              i.total_due,
+              i.work_status,
+              i.payment_status,
+              i.created_at,
+              i.tax_rate,
+              i.legal_name,
+              i.bank_account_id,
+              ba.name as bank_account_name,
+              ba.account_number as bank_account_number,
+              ba.bank_name as bank_account_bank,
+              ba.branch as bank_account_branch,
+              COALESCE(ac.full_name, i.user_email) as client_name,
+              ac.id as client_id,
+              ac.phone as client_phone,
+              ac.address as billing_address
+            FROM public.invoices i
+            LEFT JOIN public.admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
+            LEFT JOIN public.admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM public.admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
+            WHERE i.invoice_id = ${invoice_id}
+          `
+        : userEmails.length > 1
+        ? await sql`
+            SELECT
+              i.invoice_id,
+              i.user_email,
+              i.project_name,
+              i.date,
+              i.due_date,
+              i.currency,
+              i.subtotal,
+              i.discount,
+              i.total,
+              i.advance,
+              i.total_due,
+              i.work_status,
+              i.payment_status,
+              i.created_at,
+              i.tax_rate,
+              i.legal_name,
+              i.bank_account_id,
+              ba.name as bank_account_name,
+              ba.account_number as bank_account_number,
+              ba.bank_name as bank_account_bank,
+              ba.branch as bank_account_branch,
+              COALESCE(ac.full_name, i.user_email) as client_name,
+              ac.id as client_id,
+              ac.phone as client_phone,
+              ac.address as billing_address
+            FROM public.invoices i
+            LEFT JOIN public.admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
+            LEFT JOIN public.admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM public.admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
+            WHERE i.invoice_id = ${invoice_id} AND LOWER(i.user_email) IN ${sql(userEmails)}
+          `
+        : await sql`
+            SELECT
+              i.invoice_id,
+              i.user_email,
+              i.project_name,
+              i.date,
+              i.due_date,
+              i.currency,
+              i.subtotal,
+              i.discount,
+              i.total,
+              i.advance,
+              i.total_due,
+              i.work_status,
+              i.payment_status,
+              i.created_at,
+              i.tax_rate,
+              i.legal_name,
+              i.bank_account_id,
+              ba.name as bank_account_name,
+              ba.account_number as bank_account_number,
+              ba.bank_name as bank_account_bank,
+              ba.branch as bank_account_branch,
+              COALESCE(ac.full_name, i.user_email) as client_name,
+              ac.id as client_id,
+              ac.phone as client_phone,
+              ac.address as billing_address
+            FROM public.invoices i
+            LEFT JOIN public.admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
+            LEFT JOIN public.admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM public.admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
+            WHERE i.invoice_id = ${invoice_id} AND LOWER(i.user_email) = ${userEmails[0]}
+          `;
+    }
 
     if (result.length === 0) {
       const invoiceExists = await sql`
@@ -152,6 +273,23 @@ export async function GET(request, { params }) {
     }
 
     const invoice = result[0] as any;
+    invoice.client_phone = decryptClientField(
+      invoice.client_phone_encrypted,
+      invoice.client_phone,
+      "phone",
+      invoice.client_id,
+      invoice.client_clerk_id
+    ) || "";
+    invoice.billing_address = decryptClientField(
+      invoice.client_address_encrypted,
+      invoice.billing_address,
+      "address",
+      invoice.client_id,
+      invoice.client_clerk_id
+    ) || "";
+    delete invoice.client_phone_encrypted;
+    delete invoice.client_address_encrypted;
+    delete invoice.client_clerk_id;
     
     // Fetch line items
     const itemsResult = await sql`

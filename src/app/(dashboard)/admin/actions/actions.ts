@@ -8,7 +8,7 @@ import { logSystemAction } from "@/lib/logger";
 import { getGravatarUrl } from "@/lib/gravatar";
 import { reactivateDomainAfterRenewalPayment } from "./domains-shared";
 import { revalidatePath } from "next/cache";
-import { encryptField, decryptField, generateBlindIndex } from "@/lib/crypto-vault";
+import { encryptField, decryptField, decryptClientField, generateBlindIndex } from "@/lib/crypto-vault";
 
 export async function uploadReceipt(formData: FormData, type: 'income' | 'expenses'): Promise<string> {
   await requireAdminSession();
@@ -1253,41 +1253,100 @@ export async function deleteInvoice(id: string) {
 export async function getInvoiceByIdAdmin(invoiceId: string) {
   await requireAdminSession();
 
-  // Join with admin_clients and bank_accs to get client name + billing address + bank account
-  const result = await sql`
-    SELECT
-      i.invoice_id,
-      i.user_email,
-      i.project_name,
-      i.date,
-      i.due_date,
-      i.currency,
-      i.category,
-      i.subtotal,
-      i.discount,
-      i.total,
-      i.advance,
-      i.total_due,
-      i.work_status,
-      i.payment_status,
-      i.bank_account_id,
-      i.tax_rate,
-      i.legal_name,
-      i.bank_slip,
-      COALESCE(ac.full_name, i.user_email) as client_name,
-      ac.address as billing_address,
-      ba.name as bank_acc_name,
-      ba.account_number as bank_acc_number,
-      ba.bank_name as bank_acc_bank,
-      ba.branch as bank_acc_branch
-    FROM invoices i
-    LEFT JOIN admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
-    LEFT JOIN admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
-    WHERE i.invoice_id = ${invoiceId}
-  `;
+  // Join with admin_clients and bank_accs to get client name + billing address + phone + bank account
+  let result: any[] = [];
+  try {
+    result = await sql`
+      SELECT
+        i.invoice_id,
+        i.user_email,
+        i.project_name,
+        i.date,
+        i.due_date,
+        i.currency,
+        i.category,
+        i.subtotal,
+        i.discount,
+        i.total,
+        i.advance,
+        i.total_due,
+        i.work_status,
+        i.payment_status,
+        i.bank_account_id,
+        i.tax_rate,
+        i.legal_name,
+        i.bank_slip,
+        COALESCE(ac.full_name, i.user_email) as client_name,
+        ac.id as client_id,
+        ac.clerk_id as client_clerk_id,
+        ac.phone as client_phone,
+        ac.phone_encrypted as client_phone_encrypted,
+        ac.address as billing_address,
+        ac.address_encrypted as client_address_encrypted,
+        ba.name as bank_acc_name,
+        ba.account_number as bank_acc_number,
+        ba.bank_name as bank_acc_bank,
+        ba.branch as bank_acc_branch
+      FROM invoices i
+      LEFT JOIN admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
+      LEFT JOIN admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
+      WHERE i.invoice_id = ${invoiceId}
+    `;
+  } catch {
+    result = await sql`
+      SELECT
+        i.invoice_id,
+        i.user_email,
+        i.project_name,
+        i.date,
+        i.due_date,
+        i.currency,
+        i.category,
+        i.subtotal,
+        i.discount,
+        i.total,
+        i.advance,
+        i.total_due,
+        i.work_status,
+        i.payment_status,
+        i.bank_account_id,
+        i.tax_rate,
+        i.legal_name,
+        i.bank_slip,
+        COALESCE(ac.full_name, i.user_email) as client_name,
+        ac.id as client_id,
+        ac.phone as client_phone,
+        ac.address as billing_address,
+        ba.name as bank_acc_name,
+        ba.account_number as bank_acc_number,
+        ba.bank_name as bank_acc_bank,
+        ba.branch as bank_acc_branch
+      FROM invoices i
+      LEFT JOIN admin_clients ac ON LOWER(i.user_email) = LOWER(ac.email)
+      LEFT JOIN admin_accounts ba ON COALESCE(i.bank_account_id, (SELECT id FROM admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
+      WHERE i.invoice_id = ${invoiceId}
+    `;
+  }
 
   if (result.length === 0) return null;
   const invoice = result[0];
+  invoice.client_phone = decryptClientField(
+    invoice.client_phone_encrypted,
+    invoice.client_phone,
+    "phone",
+    invoice.client_id,
+    invoice.client_clerk_id
+  ) || "";
+  invoice.billing_address = decryptClientField(
+    invoice.client_address_encrypted,
+    invoice.billing_address,
+    "address",
+    invoice.client_id,
+    invoice.client_clerk_id
+  ) || "";
+  delete invoice.client_phone_encrypted;
+  delete invoice.client_address_encrypted;
+  delete invoice.client_clerk_id;
 
   const itemsResult = await sql`
     SELECT description, price, total, quantity 
@@ -1462,8 +1521,8 @@ export async function getClients() {
         imageUrl = getGravatarUrl(r.email.trim());
       }
 
-      const effectivePhone = (r.phone_encrypted ? decryptField(r.phone_encrypted, `client:phone:${r.id}`) : null) || r.phone;
-      const effectiveAddress = (r.address_encrypted ? decryptField(r.address_encrypted, `client:address:${r.id}`) : null) || r.address;
+      const effectivePhone = decryptClientField(r.phone_encrypted, r.phone, "phone", r.id, r.clerk_id);
+      const effectiveAddress = decryptClientField(r.address_encrypted, r.address, "address", r.id, r.clerk_id);
 
       return {
         id: r.id,
@@ -1578,7 +1637,7 @@ export async function getClientById(clientId: string) {
     ORDER BY date DESC, created_at DESC, id DESC
   `;
 
-  // Build unified orders list — skip income rows already represented by a linked invoice
+  // Build unified orders list - skip income rows already represented by a linked invoice
   const invoiceIds = new Set(invoices.map((r: any) => r.id));
 
   const invoiceOrders = invoices.map((r: any) => ({
@@ -1608,8 +1667,8 @@ export async function getClientById(clientId: string) {
   const orders = [...invoiceOrders, ...incomeOrders]
     .sort((a, b) => b.rawDate.getTime() - a.rawDate.getTime());
 
-  const effectivePhone = (c.phone_encrypted ? decryptField(c.phone_encrypted, `client:phone:${c.id}`) : null) || c.phone;
-  const effectiveAddress = (c.address_encrypted ? decryptField(c.address_encrypted, `client:address:${c.id}`) : null) || c.address;
+  const effectivePhone = decryptClientField(c.phone_encrypted, c.phone, "phone", c.id, c.clerk_id);
+  const effectiveAddress = decryptClientField(c.address_encrypted, c.address, "address", c.id, c.clerk_id);
 
   return {
     id: c.id,
@@ -1670,42 +1729,107 @@ export async function getAvailableReceiptId(): Promise<number> {
   return nextId;
 }
 
+async function syncClientProfileFromInvoice(
+  clientId: string,
+  data: { clientName?: string; legalName?: string; phone?: string; billingAddress?: string }
+) {
+  const cleanPhone = data.phone?.trim() || null;
+  const cleanAddress = data.billingAddress?.trim() || null;
+  const cleanName = data.clientName?.trim() || null;
+  const cleanLegalName = data.legalName?.trim() || null;
+
+  if (!cleanPhone && !cleanAddress && !cleanName && !cleanLegalName) return;
+
+  const encPhone = cleanPhone ? encryptField(cleanPhone, `client:phone:${clientId}`) : null;
+  const bidxPhone = cleanPhone ? generateBlindIndex(cleanPhone, "phone") : null;
+  const encAddress = cleanAddress ? encryptField(cleanAddress, `client:address:${clientId}`) : null;
+
+  try {
+    await sql`
+      UPDATE admin_clients
+      SET
+        full_name = COALESCE(${cleanName}, full_name),
+        legal_name = COALESCE(${cleanLegalName}, legal_name),
+        phone = CASE WHEN ${cleanPhone !== null} THEN null ELSE phone END,
+        phone_encrypted = COALESCE(${encPhone}, phone_encrypted),
+        phone_bidx = COALESCE(${bidxPhone}, phone_bidx),
+        address = CASE WHEN ${cleanAddress !== null} THEN null ELSE address END,
+        address_encrypted = COALESCE(${encAddress}, address_encrypted)
+      WHERE id = ${clientId}
+    `;
+  } catch {
+    await sql`
+      UPDATE admin_clients
+      SET
+        full_name = COALESCE(${cleanName}, full_name),
+        legal_name = COALESCE(${cleanLegalName}, legal_name),
+        phone = COALESCE(${cleanPhone}, phone),
+        address = COALESCE(${cleanAddress}, address)
+      WHERE id = ${clientId}
+    `;
+  }
+}
+
 export async function createInvoice(invoiceData: any, lineItems: any[]) {
   await requireAdminSession();
 
-  // Upsert client — also save billing address if provided
+  // Upsert client - also save billing address and phone if provided
   let existingClient: any[] = [];
   if (invoiceData.clientId) {
-    existingClient = await sql`SELECT id FROM admin_clients WHERE id = ${invoiceData.clientId}`;
+    existingClient = await sql`SELECT id, email FROM admin_clients WHERE id = ${invoiceData.clientId}`;
   } else if (invoiceData.userEmail) {
-    existingClient = await sql`SELECT id FROM admin_clients WHERE LOWER(email) = LOWER(${invoiceData.userEmail})`;
+    existingClient = await sql`SELECT id, email FROM admin_clients WHERE LOWER(email) = LOWER(${invoiceData.userEmail})`;
   }
-  
-  if (existingClient.length === 0 && (invoiceData.userEmail || invoiceData.phone)) {
+
+  let resolvedUserEmail = invoiceData.userEmail?.trim() || "";
+
+  if (existingClient.length === 0 && (resolvedUserEmail || invoiceData.phone)) {
     const clientId = invoiceData.clientId || 'C-' + Date.now();
-    await sql`
-      INSERT INTO admin_clients (id, full_name, company, email, phone, address, active, legal_name)
-      VALUES (
-        ${clientId},
-        ${invoiceData.clientName || (invoiceData.userEmail ? invoiceData.userEmail.split('@')[0] : 'Unknown')},
-        ${invoiceData.company || null},
-        ${invoiceData.userEmail || null},
-        ${invoiceData.phone || null},
-        ${invoiceData.billingAddress || null},
-        true,
-        ${invoiceData.legalName || null}
-      )
-    `;
+    resolvedUserEmail = resolvedUserEmail || `${clientId}@client.local`;
+    const cleanPhone = invoiceData.phone?.trim() || null;
+    const cleanAddress = invoiceData.billingAddress?.trim() || null;
+    const encPhone = cleanPhone ? encryptField(cleanPhone, `client:phone:${clientId}`) : null;
+    const bidxPhone = cleanPhone ? generateBlindIndex(cleanPhone, "phone") : null;
+    const encAddress = cleanAddress ? encryptField(cleanAddress, `client:address:${clientId}`) : null;
+    const clientName = invoiceData.clientName || (resolvedUserEmail && !resolvedUserEmail.includes('@client.local') ? resolvedUserEmail.split('@')[0] : 'Unknown');
+
+    try {
+      await sql`
+        INSERT INTO admin_clients (id, full_name, company, email, phone, phone_encrypted, phone_bidx, address, address_encrypted, active, legal_name)
+        VALUES (
+          ${clientId},
+          ${clientName},
+          ${invoiceData.company || null},
+          ${resolvedUserEmail},
+          null,
+          ${encPhone},
+          ${bidxPhone},
+          null,
+          ${encAddress},
+          true,
+          ${invoiceData.legalName || null}
+        )
+      `;
+    } catch {
+      await sql`
+        INSERT INTO admin_clients (id, full_name, company, email, phone, address, active, legal_name)
+        VALUES (
+          ${clientId},
+          ${clientName},
+          ${invoiceData.company || null},
+          ${resolvedUserEmail},
+          ${cleanPhone},
+          ${cleanAddress},
+          true,
+          ${invoiceData.legalName || null}
+        )
+      `;
+    }
   } else if (existingClient.length > 0) {
-    // Update name/address on existing client whenever new values were entered
-    await sql`
-      UPDATE admin_clients
-      SET 
-        full_name = COALESCE(${invoiceData.clientName || null}, full_name),
-        address = COALESCE(${invoiceData.billingAddress || null}, address),
-        legal_name = COALESCE(${invoiceData.legalName || null}, legal_name)
-      WHERE id = ${existingClient[0].id}
-    `;
+    if (!resolvedUserEmail && existingClient[0].email) {
+      resolvedUserEmail = existingClient[0].email;
+    }
+    await syncClientProfileFromInvoice(existingClient[0].id, invoiceData);
   }
 
   const subtotalVal = parseFloat(invoiceData.subtotal || 0) || 0;
@@ -1725,7 +1849,7 @@ export async function createInvoice(invoiceData: any, lineItems: any[]) {
     subtotal, discount, total, advance, total_due, 
     work_status, payment_status, currency, category, bank_account_id, tax_rate, legal_name
   ) VALUES (
-    ${invoiceId}, ${invoiceData.userEmail || null},
+    ${invoiceId}, ${resolvedUserEmail || null},
     ${invoiceData.projectName}, ${invoiceData.date}, ${invoiceData.dueDate || null},
     ${subtotalVal}, ${discountVal}, ${totalVal}, ${advanceVal}, ${totalDueVal},
     ${invoiceData.workStatus}, ${invoiceData.paymentStatus}, ${invoiceData.currency}, ${invoiceData.category || null},
@@ -1751,15 +1875,15 @@ export async function createInvoice(invoiceData: any, lineItems: any[]) {
 export async function updateInvoice(invoiceId: string, invoiceData: any, lineItems: any[]) {
   await requireAdminSession();
 
-  // If a billing address was edited, persist it back to admin_clients
-  if (invoiceData.billingAddress) {
-    await sql`
-      UPDATE admin_clients
-      SET 
-        address = ${invoiceData.billingAddress},
-        legal_name = COALESCE(${invoiceData.legalName || null}, legal_name)
-      WHERE LOWER(email) = LOWER(${invoiceData.userEmail})
-    `;
+  // Persist edited client details (address, phone, name, billing name) back to admin_clients
+  let matchedClientRows: any[] = [];
+  if (invoiceData.clientId) {
+    matchedClientRows = await sql`SELECT id, email FROM admin_clients WHERE id = ${invoiceData.clientId}`;
+  } else if (invoiceData.userEmail) {
+    matchedClientRows = await sql`SELECT id, email FROM admin_clients WHERE LOWER(email) = LOWER(${invoiceData.userEmail})`;
+  }
+  if (matchedClientRows.length > 0) {
+    await syncClientProfileFromInvoice(matchedClientRows[0].id, invoiceData);
   }
 
   const existingPayments = await sql`
@@ -1777,9 +1901,11 @@ export async function updateInvoice(invoiceId: string, invoiceData: any, lineIte
   const totalVal    = parseFloat(invoiceData.total != null && invoiceData.total !== "" ? invoiceData.total : (subtotalVal + taxAmountVal - discountVal)) || 0;
   const calculatedTotalDue = Math.max(0, totalVal - advanceVal - nonAdvancePayments);
 
+  const resolvedUserEmail = invoiceData.userEmail?.trim() || matchedClientRows[0]?.email || "";
+
   await sql`
   UPDATE invoices SET
-    user_email = ${invoiceData.userEmail},
+    user_email = ${resolvedUserEmail},
     project_name = ${invoiceData.projectName},
     date = ${invoiceData.date},
     due_date = ${invoiceData.dueDate || null},
@@ -2146,7 +2272,7 @@ export async function confirmQuotation(quotationId: number, quotationData: any, 
   }
 
   const userEmail = q.email || null;
-  if (!userEmail) throw new Error("Quotation has no linked client email — please assign a client before confirming");
+  if (!userEmail) throw new Error("Quotation has no linked client email - please assign a client before confirming");
 
   const amount   = parseFloat(q.amount   || 0);
   const discountVal = parseFloat(q.discount || 0);
@@ -2245,22 +2371,50 @@ export async function getQuotationById(quotationId: string) {
   const session = await requireUserSession();
 
   try {
-    const quotation = await sql`
-      SELECT q.*,
-             COALESCE(c.full_name, q.client_name) as client_name, COALESCE(c.email, q.client_email) as email, c.company, COALESCE(c.phone, q.client_phone) as phone,
-             c.address as billing_address,
-             ba.name as bank_acc_name, ba.account_number as bank_acc_number,
-      ba.bank_name as bank_acc_bank,
-      ba.branch as bank_acc_branch
-      FROM admin_quotations q
-      LEFT JOIN admin_clients c ON q.client_id = c.id
-      LEFT JOIN admin_accounts ba ON COALESCE(q.bank_account_id, (SELECT id FROM admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
-      WHERE q.id = ${parseInt(quotationId)}
-    `;
+    let quotation: any[] = [];
+    try {
+      quotation = await sql`
+        SELECT q.*,
+               COALESCE(c.full_name, q.client_name) as client_name, COALESCE(c.email, q.client_email) as email, c.company,
+               c.clerk_id as client_clerk_id,
+               c.phone as c_phone, c.phone_encrypted as c_phone_encrypted, q.client_phone,
+               c.address as billing_address, c.address_encrypted as c_address_encrypted,
+               ba.name as bank_acc_name, ba.account_number as bank_acc_number,
+        ba.bank_name as bank_acc_bank,
+        ba.branch as bank_acc_branch
+        FROM admin_quotations q
+        LEFT JOIN admin_clients c ON q.client_id = c.id
+        LEFT JOIN admin_accounts ba ON COALESCE(q.bank_account_id, (SELECT id FROM admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
+        WHERE q.id = ${parseInt(quotationId)}
+      `;
+    } catch {
+      quotation = await sql`
+        SELECT q.*,
+               COALESCE(c.full_name, q.client_name) as client_name, COALESCE(c.email, q.client_email) as email, c.company,
+               c.phone as c_phone, q.client_phone,
+               c.address as billing_address,
+               ba.name as bank_acc_name, ba.account_number as bank_acc_number,
+        ba.bank_name as bank_acc_bank,
+        ba.branch as bank_acc_branch
+        FROM admin_quotations q
+        LEFT JOIN admin_clients c ON q.client_id = c.id
+        LEFT JOIN admin_accounts ba ON COALESCE(q.bank_account_id, (SELECT id FROM admin_accounts WHERE type = 'Bank Account' LIMIT 1)) = ba.id
+        WHERE q.id = ${parseInt(quotationId)}
+      `;
+    }
  
     if (quotation.length === 0) return null;
  
     const q = quotation[0];
+    const resolvedPhone =
+      decryptClientField(q.c_phone_encrypted, q.c_phone, "phone", q.client_id, q.client_clerk_id) ||
+      q.client_phone ||
+      null;
+    const resolvedAddress =
+      decryptClientField(q.c_address_encrypted, q.billing_address, "address", q.client_id, q.client_clerk_id) ||
+      "";
+    q.phone = resolvedPhone;
+    q.billing_address = resolvedAddress;
 
     // Non-admin clients can only access quotations belonging to them
     if (!session.isAdmin) {

@@ -162,9 +162,17 @@ export async function generateReceiptPDF(receiptData: any): Promise<Uint8Array> 
   finalDue = Math.max(0, finalDue);
 
   // 2. RECEIVED BY (Left)
-  const nameToUse = company || legal_name || full_name || client_name || invoice?.user_email || "";
-  const addressToUse = address || billing_address || "";
-  const emailToUse = email || invoice?.user_email || "";
+  const rawName = String(company || legal_name || full_name || client_name || invoice?.user_email || "").trim();
+  const nameToUse = rawName.toLowerCase().includes("@client.local") ? "" : rawName;
+  const rawEmail = String(email || invoice?.user_email || "").trim();
+  const emailToUse = (rawEmail && !rawEmail.toLowerCase().includes("@client.local")) ? rawEmail : "";
+  const phoneToUse = String(phone || invoice?.client_phone || invoice?.phone || "").trim();
+  const rawAddress = String(address || billing_address || "").trim();
+  const addressToUse = (
+    rawAddress &&
+    !rawAddress.toLowerCase().includes("@client.local") &&
+    rawAddress.toLowerCase() !== emailToUse.toLowerCase()
+  ) ? rawAddress : "";
 
   {
     const { x: xl, y: yl, size: nameSize } = convert(980, 150, 65);
@@ -178,18 +186,27 @@ export async function generateReceiptPDF(receiptData: any): Promise<Uint8Array> 
       currentY -= (nameSize * 1.15);
     }
 
-    if (addressToUse && addressToUse.trim().toLowerCase() !== emailToUse.toLowerCase()) {
-      const parts = addressToUse.split(",").map((s: string) => s.trim()).filter(Boolean);
-      for (let i = 0; i < parts.length; i += 2) {
-         const chunk = parts.slice(i, i + 2).join(", ");
-         const textToPrint = chunk + (i + 2 < parts.length ? "," : "");
-         page.drawText(textToPrint, { x: xl, y: currentY, size: detailSize, font: primaryFont, color });
-         currentY -= detailSpacing;
+    if (addressToUse) {
+      const linesToSplit = addressToUse.includes("\n")
+        ? addressToUse.split("\n").map((s: string) => s.trim()).filter(Boolean)
+        : (() => {
+            const parts = addressToUse.split(",").map((s: string) => s.trim()).filter(Boolean);
+            const chunks: string[] = [];
+            for (let i = 0; i < parts.length; i += 2) {
+              const chunk = parts.slice(i, i + 2).join(", ");
+              chunks.push(chunk + (i + 2 < parts.length ? "," : ""));
+            }
+            return chunks;
+          })();
+      for (const textToPrint of linesToSplit) {
+        page.drawText(textToPrint, { x: xl, y: currentY, size: detailSize, font: primaryFont, color });
+        currentY -= detailSpacing;
       }
     }
 
-    if (emailToUse) {
-      page.drawText(emailToUse, { x: xl, y: currentY, size: detailSize, font: primaryFont, color });
+    const contactStr = [emailToUse, phoneToUse].filter(Boolean).join(" | ");
+    if (contactStr) {
+      page.drawText(contactStr, { x: xl, y: currentY, size: detailSize, font: primaryFont, color });
     }
   }
 
@@ -264,7 +281,7 @@ export async function generateReceiptPDF(receiptData: any): Promise<Uint8Array> 
     }
   }
 
-  // 5. Table — total row + all payments (current one highlighted)
+  // 5. Table - total row + all payments (current one highlighted)
   const tableRowHeightPx = 62; // vertical spacing between rows in template px units
   const tableStartTopPx  = 2150;
 

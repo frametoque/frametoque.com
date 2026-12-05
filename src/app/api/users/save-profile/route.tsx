@@ -156,7 +156,7 @@ export async function POST(request: Request) {
           `;
         }
       } else {
-        // Entirely new client — create a row in admin_clients
+        // Entirely new client - create a row in admin_clients
         const clientId = 'C-' + Date.now();
         try {
           result = await sql`

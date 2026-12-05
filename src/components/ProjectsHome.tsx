@@ -232,10 +232,10 @@ export default function ProjectsHome() {
       if ((e.target as Element).closest("a, button")) return;
 
       if (tappedId === project.id) {
-        // Already revealed — second tap on the card body dismisses it
+        // Already revealed - second tap on the card body dismisses it
         setTappedId(null);
       } else {
-        // First tap — reveal
+        // First tap - reveal
         e.preventDefault();
         setTappedId(project.id);
       }
@@ -266,7 +266,7 @@ export default function ProjectsHome() {
           />
         )}
 
-        {/* Gradient overlay — hidden by default, visible on hover/tap */}
+        {/* Gradient overlay - hidden by default, visible on hover/tap */}
         <div
           className={`absolute inset-0 transition-all duration-500 ${
             isRevealed
@@ -282,7 +282,7 @@ export default function ProjectsHome() {
           }`}
         />
 
-        {/* Category badge — hidden by default */}
+        {/* Category badge - hidden by default */}
         <div
           className={`absolute top-4 left-4 z-10 transition-all duration-500 ${
             isRevealed
@@ -295,7 +295,7 @@ export default function ProjectsHome() {
           </span>
         </div>
 
-        {/* Bottom info + action — hidden by default */}
+        {/* Bottom info + action - hidden by default */}
         <div
           className={`absolute bottom-0 left-0 right-0 p-5 z-10 transition-all duration-500 ${
             isRevealed

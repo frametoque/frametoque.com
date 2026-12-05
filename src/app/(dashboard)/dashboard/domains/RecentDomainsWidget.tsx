@@ -160,7 +160,7 @@ export default function RecentDomainsWidget({ onOpenPayModal, hideIfEmpty = true
             const statusLabel = statusLabels[rawStatus] || d.status;
 
             // Expiry calculation
-            let expiryText = "—";
+            let expiryText = "-";
             let isExpired = false;
             if (d.expiry_date) {
               const exp = new Date(d.expiry_date);

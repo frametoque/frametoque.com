@@ -81,10 +81,12 @@ export default function ClientProfilePage() {
             </div>
 
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-400 mt-2">
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-brand-400" />
-                <a href={`mailto:${client.email}`} className="hover:text-white transition-colors">{client.email}</a>
-              </div>
+              {client.email && !client.email.includes('@client.local') && (
+                <div className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-brand-400" />
+                  <a href={`mailto:${client.email}`} className="hover:text-white transition-colors">{client.email}</a>
+                </div>
+              )}
               {client.phone && (
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-brand-400" />

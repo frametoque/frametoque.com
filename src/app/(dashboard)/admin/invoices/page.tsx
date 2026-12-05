@@ -619,7 +619,7 @@ export default function InvoicesPage() {
                     </td>
                     <td className="p-4 text-center">
                       <span className={`px-2.5 py-1 text-[10px] uppercase font-bold rounded-full border ${workColor}`}>
-                        {row.work_status || '—'}
+                        {row.work_status || '-'}
                       </span>
                     </td>
                     <td className="p-4 text-center">

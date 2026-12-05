@@ -132,3 +132,27 @@ export function generateBlindIndex(value: string | null | undefined, context: st
   return crypto.createHmac("sha256", bidxKey).update(`${context}:${normalized}`).digest("hex");
 }
 
+/**
+ * Decrypts a client profile field (`phone` or `address`) trying both admin client ID
+ * and Clerk user ID AAD contexts before falling back to plaintext.
+ */
+export function decryptClientField(
+  encryptedValue: string | null | undefined,
+  plaintextFallback: string | null | undefined,
+  field: "phone" | "address",
+  clientId?: string | null,
+  clerkId?: string | null
+): string | null {
+  if (encryptedValue) {
+    if (clientId) {
+      const dec = decryptField(encryptedValue, `client:${field}:${clientId}`);
+      if (dec && dec !== "[Encrypted Field]") return dec;
+    }
+    if (clerkId) {
+      const dec = decryptField(encryptedValue, `client:${field}:${clerkId}`);
+      if (dec && dec !== "[Encrypted Field]") return dec;
+    }
+  }
+  return plaintextFallback || null;
+}
+

@@ -12,7 +12,7 @@ const formatLKR = (amount: number) =>
   new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR" }).format(amount || 0);
 
 const formatDate = (d: string) => {
-  if (!d) return "—";
+  if (!d) return "-";
   return new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 };
 
@@ -275,7 +275,7 @@ export default function ClientAgreementViewPage() {
                 <p><span className="text-gray-400">Agreement Date:</span> <span className="font-semibold text-white">{formatDate(agreement.agreement_date)}</span></p>
                 <p><span className="text-gray-400">Client Name:</span> <span className="font-semibold text-white">{agreement.client_name}</span></p>
                 <p><span className="text-gray-400">Client Email:</span> <span className="font-semibold text-white">{agreement.client_email}</span></p>
-                <p><span className="text-gray-400">Client Phone:</span> <span className="font-semibold text-white">{agreement.client_phone || "—"}</span></p>
+                <p><span className="text-gray-400">Client Phone:</span> <span className="font-semibold text-white">{agreement.client_phone || "-"}</span></p>
                 <p><span className="text-gray-400">Start Date:</span> <span className="font-semibold text-white">{formatDate(agreement.start_date)}</span></p>
                 <p><span className="text-gray-400">Est. Delivery Date:</span> <span className="font-semibold text-white">{formatDate(agreement.delivery_date)}</span></p>
                 <p><span className="text-gray-400">Content Deadline:</span> <span className="font-semibold text-white">{formatDate(agreement.deadline)}</span></p>
@@ -329,7 +329,7 @@ export default function ClientAgreementViewPage() {
               <p>
                 A free support period of 3 months covering up to 3 minor modifications is included. Support ends on {
                   (() => {
-                    if (!agreement.delivery_date) return "—";
+                    if (!agreement.delivery_date) return "-";
                     const d = new Date(agreement.delivery_date);
                     d.setMonth(d.getMonth() + 3);
                     return formatDate(d.toISOString().split("T")[0]);

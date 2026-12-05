@@ -1094,7 +1094,7 @@ export default function IncomePage() {
                 </div>
               </div>
 
-              {/* Payment Bank Account — PDF only */}
+              {/* Payment Bank Account - PDF only */}
               {bankAccounts.length > 0 && (
                 <div className="space-y-1">
                   <label className="text-xs text-gray-400 uppercase tracking-wider font-semibold">
@@ -1105,7 +1105,7 @@ export default function IncomePage() {
                     onChange={e => setInvoiceFormData({ ...invoiceFormData, bankAccountId: e.target.value })}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors appearance-none text-sm"
                   >
-                    <option value="" className="bg-black">— No bank account —</option>
+                    <option value="" className="bg-black">- No bank account -</option>
                     {bankAccounts.map(acc => (
                       <option key={acc.id} value={String(acc.id)} className="bg-black">
                         {acc.name} · {acc.bank} · {acc.number}

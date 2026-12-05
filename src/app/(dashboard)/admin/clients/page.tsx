@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import useSWR from 'swr';
-import { Search, Plus, Edit2, Trash2, X, Loader2, ChevronRight, Users, Crown, Sparkles, Clock } from "lucide-react";
+import { Search, Plus, Edit2, Trash2, X, Loader2, ChevronRight, Users, Crown, TrendingUp, Clock } from "lucide-react";
 import Link from "next/link";
 import ClientAvatar from "@/components/ClientAvatar";
 import { getClients, createClient, updateClient, deleteClient } from "../actions/actions";
@@ -166,7 +166,7 @@ export default function ClientsPage() {
     },
     {
       label: "Top by Revenue",
-      value: topClient ? topClient.name : "—",
+      value: topClient ? topClient.name : "-",
       sub: topClient ? formatLKR(topClient.revenue) : null,
       icon: Crown,
       color: "text-amber-400",
@@ -174,16 +174,20 @@ export default function ClientsPage() {
     },
     {
       label: "Highest Value",
-      value: topClient ? formatLKR(topClient.revenue) : "—",
+      value: topClient ? formatLKR(topClient.revenue) : "-",
       sub: topClient ? topClient.name : null,
-      icon: Sparkles,
+      icon: TrendingUp,
       color: "text-green-400",
       bg: "bg-green-400/10",
     },
     {
       label: "Recent Client",
-      value: recentClient ? recentClient.name : "—",
-      sub: recentClient ? recentClient.email : null,
+      value: recentClient ? recentClient.name : "-",
+      sub: recentClient
+        ? ((recentClient.email && !recentClient.email.includes('@client.local'))
+            ? recentClient.email
+            : (recentClient.phone || null))
+        : null,
       icon: Clock,
       color: "text-blue-400",
       bg: "bg-blue-400/10",
@@ -200,6 +204,7 @@ export default function ClientsPage() {
     return (
       client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       client.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (client.phone || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (client.company || '').toLowerCase().includes(searchTerm.toLowerCase())
     );
   });
@@ -296,7 +301,7 @@ export default function ClientsPage() {
                 const linked = isLinked(client);
                 const isDeleting = deletingId === client.id;
                 const deleteTitle = linked
-                  ? `Cannot delete — this client has linked invoices, income, or active work`
+                  ? `Cannot delete - this client has linked invoices, income, or active work`
                   : `Delete ${client.name}`;
 
                 const isClientType = client.invoices > 0 || client.incomeCount > 0;
@@ -321,7 +326,9 @@ export default function ClientsPage() {
                         <div>
                           <p className="font-semibold text-white text-sm">{client.name}</p>
                           <p className="text-xs text-gray-400">
-                            {(client.email && !client.email.includes('@client.local')) ? client.email : 'No email provided'}
+                            {(client.email && !client.email.includes('@client.local'))
+                              ? client.email
+                              : (client.phone || 'No email provided')}
                           </p>
                         </div>
                       </div>
@@ -333,11 +340,11 @@ export default function ClientsPage() {
                           {client.address && <span className="text-gray-400 text-xs">{client.address}</span>}
                         </div>
                       ) : (
-                        <span className="text-gray-600">—</span>
+                        <span className="text-gray-600">-</span>
                       )}
                     </td>
                     <td className="p-4 text-sm text-gray-300 hidden sm:table-cell">
-                      {client.phone || <span className="text-gray-600">—</span>}
+                      {client.phone || <span className="text-gray-600">-</span>}
                     </td>
                     <td className="p-4 hidden lg:table-cell">
                       <span className={`px-2.5 py-1 text-[10px] font-bold uppercase rounded-full border ${typeStyle}`}>
@@ -361,7 +368,7 @@ export default function ClientsPage() {
                           <Edit2 className="w-4 h-4" />
                         </button>
 
-                        {/* Delete — disabled if linked */}
+                        {/* Delete - disabled if linked */}
                         <button
                           onClick={() => !linked && !isDeleting && handleDelete(client)}
                           title={deleteTitle}

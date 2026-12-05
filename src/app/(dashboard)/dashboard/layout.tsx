@@ -308,7 +308,7 @@ const Sidebar = ({
           {/* Logo + Collapse toggle */}
           <div className="flex items-center justify-between border-b border-white/10 h-20 flex-shrink-0 overflow-hidden px-4">
 
-            {/* Logo: desktop — show when expanded; mobile — always show */}
+            {/* Logo: desktop - show when expanded; mobile - always show */}
             {desktopExpanded ? (
               <>
                 <div className="flex-1 flex justify-start overflow-hidden">

@@ -465,11 +465,11 @@ export default function NewRentalPage() {
                           onChange={(e) => handleItemInventorySelect(index, e.target.value)}
                           className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 outline-none focus:border-brand-500 transition-colors text-white text-xs sm:text-sm"
                         >
-                          <option value="">— Choose from inventory (or type custom name below) —</option>
+                          <option value="">- Choose from inventory (or type custom name below) -</option>
                           {rentableInventory.map((invItem: any) => (
                             <option key={invItem.id} value={String(invItem.id)}>
                               {invItem.item_name}{" "}
-                              {invItem.serial_number ? `(SN: ${invItem.serial_number})` : ""} —{" "}
+                              {invItem.serial_number ? `(SN: ${invItem.serial_number})` : ""} -{" "}
                               {formatLKR(invItem.rental_price_per_day)}/day{" "}
                               {invItem.is_currently_out ? `[Currently Rented Out]` : `[In Stock]`}
                             </option>

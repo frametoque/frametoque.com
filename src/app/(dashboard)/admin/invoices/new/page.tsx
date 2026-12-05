@@ -19,13 +19,12 @@ export default function NewInvoicePage() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [bankAccounts, setBankAccounts] = useState<any[]>([]);
   const [newClientData, setNewClientData] = useState({
-    name: "", email: "", company: "", phone: "", address: "", legalName: ""
+    name: "", email: "", phone: "", address: "", legalName: ""
   });
 
   const [formData, setFormData] = useState({
     clientId: "",
     clientName: "",
-    company: "",
     userEmail: "",
     phone: "",
     billingAddress: "",
@@ -79,7 +78,6 @@ export default function NewInvoicePage() {
           ...prev,
           clientId: value,
           clientName: selected.name || "",
-          company: selected.company || "",
           userEmail: selected.email,
           phone: selected.phone || "",
           billingAddress: selected.address || "",
@@ -111,16 +109,15 @@ export default function NewInvoicePage() {
       const clientId = await createClient({
         name: newClientData.name,
         email: newClientData.email,
-        company: newClientData.company || null,
         phone: newClientData.phone || null,
         address: newClientData.address || null,
         legal_name: newClientData.legalName || null
       });
+      const resolvedEmail = newClientData.email.trim() || `${clientId}@client.local`;
       const newClient = {
         id: clientId,
         name: newClientData.name,
-        email: newClientData.email,
-        company: newClientData.company,
+        email: resolvedEmail,
         phone: newClientData.phone,
         address: newClientData.address,
         legalName: newClientData.legalName || newClientData.name
@@ -130,14 +127,13 @@ export default function NewInvoicePage() {
         ...prev,
         clientId,
         clientName: newClientData.name,
-        company: newClientData.company,
-        userEmail: newClientData.email,
+        userEmail: resolvedEmail,
         phone: newClientData.phone,
         billingAddress: newClientData.address,
         legalName: newClientData.legalName || newClientData.name
       }));
       setShowNewClientForm(false);
-      setNewClientData({ name: "", email: "", company: "", phone: "", address: "", legalName: "" });
+      setNewClientData({ name: "", email: "", phone: "", address: "", legalName: "" });
     } catch (e) {
       alert("Failed to create client");
     }
@@ -173,6 +169,7 @@ export default function NewInvoicePage() {
 
   const handleSave = async () => {
     if (!formData.userEmail && !formData.clientId && !formData.phone) { alert("Please specify a client."); return; }
+    if (!formData.userEmail?.trim() && !formData.phone?.trim()) { alert("Please enter either an email or phone number for the client."); return; }
     setIsSubmitting(true);
     try {
       await createInvoice({
@@ -215,13 +212,11 @@ export default function NewInvoicePage() {
                 <h3 className="text-sm font-semibold text-brand-400">New Client Details</h3>
                 <input type="text" name="name" placeholder="Client Name" value={newClientData.name} onChange={handleNewClientChange}
                   className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 outline-none focus:border-brand-500 transition-colors text-sm" />
-                <input type="email" name="email" placeholder="Email" value={newClientData.email} onChange={handleNewClientChange}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 outline-none focus:border-brand-500 transition-colors text-sm" />
-                <input type="text" name="company" placeholder="Company (Optional)" value={newClientData.company} onChange={handleNewClientChange}
+                <input type="email" name="email" placeholder="Email (Required if no phone)" value={newClientData.email} onChange={handleNewClientChange}
                   className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 outline-none focus:border-brand-500 transition-colors text-sm" />
                 <input type="text" name="legalName" placeholder="Billing Name (Optional)" value={newClientData.legalName} onChange={handleNewClientChange}
                   className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 outline-none focus:border-brand-500 transition-colors text-sm" />
-                <input type="text" name="phone" placeholder="Phone (Optional)" value={newClientData.phone} onChange={handleNewClientChange}
+                <input type="text" name="phone" placeholder="Phone (Required if no email)" value={newClientData.phone} onChange={handleNewClientChange}
                   className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 outline-none focus:border-brand-500 transition-colors text-sm" />
                 <textarea name="address" placeholder="Billing Address (Optional)" value={newClientData.address} onChange={handleNewClientChange}
                   className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 outline-none focus:border-brand-500 transition-colors text-sm resize-none" rows={2} />
@@ -240,28 +235,25 @@ export default function NewInvoicePage() {
 
             {formData.clientId && !showNewClientForm && (
               <>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-sm text-gray-400">Client Name</label>
-                    <input type="text" name="clientName" value={formData.clientName} onChange={handleFormChange}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors" />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-sm text-gray-400">Company</label>
-                    <input type="text" name="company" value={formData.company} onChange={handleFormChange}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors" />
-                  </div>
+                <div className="space-y-1">
+                  <label className="text-sm text-gray-400">Client Name</label>
+                  <input type="text" name="clientName" value={formData.clientName} onChange={handleFormChange}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-sm text-gray-400">Email</label>
+                    <label className="text-sm text-gray-400">
+                      Email <span className="text-gray-500 text-xs">(Required if no phone)</span>
+                    </label>
                     <input type="email" name="userEmail" value={formData.userEmail} onChange={handleFormChange}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors" required />
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors" required={!formData.phone?.trim()} />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-sm text-gray-400">Phone</label>
+                    <label className="text-sm text-gray-400">
+                      Phone <span className="text-gray-500 text-xs">(Required if no email)</span>
+                    </label>
                     <input type="text" name="phone" value={formData.phone} onChange={handleFormChange}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors" />
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors" required={!formData.userEmail?.trim()} />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -306,7 +298,7 @@ export default function NewInvoicePage() {
               </div>
             </div>
 
-            {/* Categories — full width row */}
+            {/* Categories - full width row */}
             <div className="space-y-1">
               <label className="text-sm text-gray-400">Categories</label>
               <CategoryPicker categories={ALL_CATEGORIES} value={selectedCategories} onChange={setSelectedCategories} />
@@ -343,7 +335,7 @@ export default function NewInvoicePage() {
               </div>
             </div>
 
-            {/* Payment Bank Account — PDF only */}
+            {/* Payment Bank Account - PDF only */}
             <div className="space-y-1">
               <label className="text-sm text-gray-400">
                 Payment Bank Account
@@ -354,7 +346,7 @@ export default function NewInvoicePage() {
                 onChange={handleFormChange}
                 className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors appearance-none"
               >
-                <option value="" className="bg-black">— No bank account —</option>
+                <option value="" className="bg-black">- No bank account -</option>
                 {bankAccounts.map(acc => (
                   <option key={acc.id} value={acc.id} className="bg-black">
                     {acc.name} · {acc.bank} · {acc.number}

@@ -505,7 +505,7 @@ export async function createDomainRenewalInvoice(id: number, currency: "USD" | "
       return { success: false, error: "Renewal price is not configured for this domain" };
     }
 
-    // Fetch live LKR rate — or use saved renewal LKR rate/price
+    // Fetch live LKR rate - or use saved renewal LKR rate/price
     const liveRate = await getUsdToLkrRate();
     const lkrRate = o.renewal_lkr_rate ? parseFloat(o.renewal_lkr_rate) : liveRate;
     const roundToNearest10 = (amount: number): number => Math.ceil((amount || 0) / 10) * 10;

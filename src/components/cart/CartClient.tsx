@@ -102,7 +102,7 @@ export default function CartClient() {
     const waUrl = `https://wa.me/${targetWa}?text=${encodeURIComponent(messageText)}`;
 
     // Auto-save a quotation record in DB for every order placed via WhatsApp
-    // (forceInsert skips duplicate checks — this is a background save, not user-initiated)
+    // (forceInsert skips duplicate checks - this is a background save, not user-initiated)
     try {
       await fetch("/api/quotation", {
         method: "POST",
@@ -117,7 +117,7 @@ export default function CartClient() {
         }),
       });
     } catch (err) {
-      // Silently swallow — never block the WhatsApp checkout flow
+      // Silently swallow - never block the WhatsApp checkout flow
       console.error("[checkout] background quotation save failed:", err);
     }
 

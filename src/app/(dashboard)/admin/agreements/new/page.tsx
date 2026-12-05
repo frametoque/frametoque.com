@@ -38,7 +38,7 @@ export default function NewAgreementPage() {
     final_payment: "",
     payment_methods: "Bank Transfer",
     revision_rounds: "3",
-    hosting_preference: "Option A — Free Hosting",
+    hosting_preference: "Option A - Free Hosting",
     representative_name: PREDEFINED_REPRESENTATIVES[0].name,
     representative_signature: PREDEFINED_REPRESENTATIVES[0].signatureImage || PREDEFINED_REPRESENTATIVES[0].signatureText,
   });
@@ -325,8 +325,8 @@ export default function NewAgreementPage() {
                 <label className="text-sm text-gray-400">Hosting Preference</label>
                 <select name="hosting_preference" value={formData.hosting_preference} onChange={handleFormChange}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-brand-500 transition-colors appearance-none">
-                  <option value="Option A — Free Hosting" className="bg-black">Option A — Free Hosting</option>
-                  <option value="Option B — Custom Server" className="bg-black">Option B — Custom Server</option>
+                  <option value="Option A - Free Hosting" className="bg-black">Option A - Free Hosting</option>
+                  <option value="Option B - Custom Server" className="bg-black">Option B - Custom Server</option>
                 </select>
               </div>
             </div>

@@ -136,7 +136,7 @@ export default function SettingsPage() {
       const data = await res.json();
       
       if (res.ok && data.success) {
-        // Apply the returned profile immediately — no page refresh needed
+        // Apply the returned profile immediately - no page refresh needed
         applyProfile(data.profile);
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3000);

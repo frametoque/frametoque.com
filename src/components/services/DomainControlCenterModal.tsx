@@ -856,7 +856,7 @@ export function DomainControlCenterView({
                       ? details.days_remaining > 0
                         ? `Expires in ${details.days_remaining} days`
                         : `Expired ${Math.abs(details.days_remaining)} days ago`
-                      : "—"}
+                      : "-"}
                   </span>
                 </div>
               </div>
@@ -1327,7 +1327,7 @@ export function DomainControlCenterView({
                       ? details.days_remaining > 0
                         ? `Expires in ${details.days_remaining} days`
                         : `Expired ${Math.abs(details.days_remaining)} days ago`
-                      : "—"}
+                      : "-"}
                   </span>
                 </div>
 
@@ -1471,7 +1471,7 @@ export function DomainControlCenterView({
                                       day: "numeric",
                                       year: "numeric",
                                     })
-                                  : "—"}
+                                  : "-"}
                               </td>
                               <td className="px-6 py-4 text-right">
                                 <span className="font-bold text-white text-base">

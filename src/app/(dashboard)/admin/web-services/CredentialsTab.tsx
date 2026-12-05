@@ -426,7 +426,7 @@ export default function CredentialsTab() {
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs text-gray-500">—</span>
+                      <span className="text-xs text-gray-500">-</span>
                     )}
                   </TableCell>
 
@@ -451,7 +451,7 @@ export default function CredentialsTab() {
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs text-gray-500">—</span>
+                      <span className="text-xs text-gray-500">-</span>
                     )}
                   </TableCell>
 
@@ -611,7 +611,7 @@ export default function CredentialsTab() {
                         </div>
                       );
                     })() : (
-                      <span className="text-xs text-gray-500">—</span>
+                      <span className="text-xs text-gray-500">-</span>
                     )}
                   </TableCell>
 
@@ -634,7 +634,7 @@ export default function CredentialsTab() {
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs text-gray-500">—</span>
+                      <span className="text-xs text-gray-500">-</span>
                     )}
                   </TableCell>
 

@@ -440,7 +440,7 @@ export default function ReportsPage() {
               <span className="text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Income</span>
               <span className="text-2xl font-bold text-green-400">{formatLKR(data.totalIncome)}</span>
             </div>
-            <div className="hidden md:block text-2xl text-gray-500 font-light">—</div>
+            <div className="hidden md:block text-2xl text-gray-500 font-light">-</div>
             <div className="flex flex-col">
               <span className="text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Expenses</span>
               <span className="text-2xl font-bold text-red-400">{formatLKR(data.totalExpenses)}</span>
@@ -563,10 +563,10 @@ export default function ReportsPage() {
                           : acc.name}
                       </td>
                       <td className="py-3.5 px-4 text-right text-white font-medium">
-                        {acc.currentBalance > 0 ? formatLKR(acc.currentBalance) : "—"}
+                        {acc.currentBalance > 0 ? formatLKR(acc.currentBalance) : "-"}
                       </td>
                       <td className="py-3.5 px-4 text-right text-gray-400 font-medium">
-                        {acc.currentBalance < 0 ? formatLKR(Math.abs(acc.currentBalance)) : "—"}
+                        {acc.currentBalance < 0 ? formatLKR(Math.abs(acc.currentBalance)) : "-"}
                       </td>
                     </tr>
                   );
@@ -579,20 +579,20 @@ export default function ReportsPage() {
                 {data.incomeByService.map((row: any, i: number) => (
                   <tr key={i} className="hover:bg-white/5 transition-colors">
                     <td className="py-3.5 px-6 text-gray-300 pl-8">{row.name}</td>
-                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">—</td>
+                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">-</td>
                     <td className="py-3.5 px-4 text-right text-white font-medium">{formatLKR(row.value)}</td>
                   </tr>
                 ))}
                 {data.incomeByService.length === 0 && (
                   <tr className="hover:bg-white/5 transition-colors">
                     <td className="py-3.5 px-6 text-gray-400 pl-8">No Income Category</td>
-                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">—</td>
-                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">—</td>
+                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">-</td>
+                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">-</td>
                   </tr>
                 )}
                 <tr className="font-semibold text-gray-300">
                   <td className="py-3.5 px-6 pl-8">Total Income</td>
-                  <td className="py-3.5 px-4 text-right text-gray-500 font-medium">—</td>
+                  <td className="py-3.5 px-4 text-right text-gray-500 font-medium">-</td>
                   <td className="py-3.5 px-4 text-right text-white font-bold">
                     {formatLKR(data.totalIncome)}
                   </td>
@@ -606,14 +606,14 @@ export default function ReportsPage() {
                   <tr key={i} className="hover:bg-white/5 transition-colors">
                     <td className="py-3.5 px-6 text-gray-300 pl-8">{row.name}</td>
                     <td className="py-3.5 px-4 text-right text-white font-medium">{formatLKR(row.value)}</td>
-                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">—</td>
+                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">-</td>
                   </tr>
                 ))}
                 {data.expensesBreakdown.length === 0 && (
                   <tr className="hover:bg-white/5 transition-colors">
                     <td className="py-3.5 px-6 text-gray-400 pl-8">No Expense Category</td>
-                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">—</td>
-                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">—</td>
+                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">-</td>
+                    <td className="py-3.5 px-4 text-right text-gray-500 font-medium">-</td>
                   </tr>
                 )}
                 <tr className="font-semibold text-gray-300">
@@ -621,7 +621,7 @@ export default function ReportsPage() {
                   <td className="py-3.5 px-4 text-right text-white font-bold">
                     {formatLKR(data.totalExpenses)}
                   </td>
-                  <td className="py-3.5 px-4 text-right text-gray-500 font-medium">—</td>
+                  <td className="py-3.5 px-4 text-right text-gray-500 font-medium">-</td>
                 </tr>
 
                 {/* Initial Capital / Opening Balance */}
@@ -632,10 +632,10 @@ export default function ReportsPage() {
                     <tr className="font-semibold text-gray-300">
                       <td className="py-3.5 px-6 pl-8">Net Opening Balance</td>
                       <td className="py-3.5 px-4 text-right text-white font-medium">
-                        {totalInit < 0 ? formatLKR(Math.abs(totalInit)) : "—"}
+                        {totalInit < 0 ? formatLKR(Math.abs(totalInit)) : "-"}
                       </td>
                       <td className="py-3.5 px-4 text-right text-white font-medium">
-                        {totalInit > 0 ? formatLKR(totalInit) : "—"}
+                        {totalInit > 0 ? formatLKR(totalInit) : "-"}
                       </td>
                     </tr>
                   );
